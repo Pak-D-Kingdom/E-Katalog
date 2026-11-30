@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -7,6 +7,8 @@ import {
 } from "@/lib/pricing";
 import { LEGACY_DEFAULT_PRODUCT_DESCRIPTION } from "@/lib/types";
 import * as XLSX from "xlsx";
+import { access } from "node:fs/promises";
+import path from "node:path";
 
 export const dynamic = "force-dynamic";
 
@@ -247,6 +249,60 @@ function generateSku(
   usedSkus.add(candidate.toLowerCase());
 
   return candidate;
+}
+
+const imageReachabilityCache = new Map<string, boolean>();
+
+async function isImageReachable(url: string): Promise<boolean> {
+  const cached = imageReachabilityCache.get(url);
+  if (cached !== undefined) return cached;
+
+  let ok = false;
+
+  if (url.startsWith("/")) {
+    try {
+      const { access } = require("node:fs/promises");
+      const pathMod = require("node:path");
+      await access(pathMod.join(process.cwd(), "public", url.replace(/^\/+/, "")));
+      ok = true;
+    } catch {
+      ok = false;
+    }
+  } else {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      let res = await fetch(url, {
+        method: "GET",
+        headers: { Range: "bytes=0-0" },
+        signal: controller.signal,
+        cache: "no-store",
+      });
+
+      if (res.status === 405 || res.status === 501 || res.status === 416) {
+        res = await fetch(url, {
+          method: "GET",
+          signal: controller.signal,
+          cache: "no-store",
+        });
+      }
+
+      if (res.ok) {
+        const contentType = (res.headers.get("content-type") || "").toLowerCase();
+        ok =
+          !contentType ||
+          contentType.startsWith("image/") ||
+          contentType.includes("octet-stream");
+      }
+    } catch {
+      ok = false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  imageReachabilityCache.set(url, ok);
+  return ok;
 }
 
 export async function POST(request: Request) {
@@ -597,6 +653,7 @@ export async function POST(request: Request) {
         harga: true,
         harga_min: true,
         harga_max: true,
+        foto_url: true,
       },
     });
 
@@ -1141,6 +1198,16 @@ export async function POST(request: Request) {
 
         if (existingProduct) {
           try {
+            let allowPhotoReplace = true;
+            if (
+              hasFotoColumn &&
+              fotoUrl &&
+              existingProduct.foto_url &&
+              fotoUrl !== existingProduct.foto_url
+            ) {
+              allowPhotoReplace = await isImageReachable(fotoUrl);
+            }
+
             let targetSubcategoryId: number | null = null;
             if (hasSubcategoryColumn && subcategoryName) {
               targetSubcategoryId = await getSubcategoryId(
@@ -1179,11 +1246,12 @@ export async function POST(request: Request) {
                   ? current.deskripsi !== deskripsiExcel
                   : current.deskripsi.trim() === LEGACY_DEFAULT_PRODUCT_DESCRIPTION);
               const nextDescription = deskripsiExcel || "";
-              // Jangan pernah mengubah/menghapus foto produk yang sudah ada di database
+              // Ganti foto yang sudah ada hanya jika URL baru valid/tidak rusak.
               const photoChanged =
                 hasFotoColumn &&
-                !current.foto_url &&
-                Boolean(fotoUrl);
+                Boolean(fotoUrl) &&
+                (!current.foto_url ||
+                  (fotoUrl !== current.foto_url && allowPhotoReplace));
               const stockChanged =
                 hasStokColumn && current.stok !== stok;
               const currentNutrition =
@@ -1428,6 +1496,7 @@ export async function POST(request: Request) {
               harga: true,
               harga_min: true,
               harga_max: true,
+              foto_url: true,
             },
           });
 
