@@ -37,6 +37,14 @@ type SerpApiPayload = {
   images_results?: SerpApiImage[];
 };
 
+function isLookasideUrl(value: string): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return host.includes("lookaside");
+  } catch {
+    return false;
+  }
+}
 const MAX_ATTEMPTS = 3;
 const BASE_BACKOFF_MS = 700;
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -162,7 +170,14 @@ export class SerpApiImageSearchProvider implements ImageSearchProvider {
       const seen = new Set<string>();
 
       for (const item of results) {
-        const imageUrl = item.original?.trim() || item.thumbnail?.trim() || "";
+        const original = item.original?.trim() || "";
+        const thumbnail = item.thumbnail?.trim() || "";
+
+        // URL "lookaside" (Instagram/Facebook) bukan gambar asli — pakai thumbnail (gstatic) jika ada.
+        let imageUrl = original;
+        if (isLookasideUrl(original)) {
+          imageUrl = thumbnail;
+        }
         if (!imageUrl || !isSafeImageUrl(imageUrl)) continue;
         if (seen.has(imageUrl)) continue;
         seen.add(imageUrl);

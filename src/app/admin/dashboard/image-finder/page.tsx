@@ -351,13 +351,14 @@ export default function ImageFinderPage() {
           processed: number;
           stopped: boolean;
           stopReason: string | null;
+          truncated?: boolean;
           results: Array<{ productId: number; status: string; error?: string }>;
         }>("/api/image-finder/search-batch", {
           method: "POST",
           body: JSON.stringify(body),
         });
 
-        const success = res.results.filter((r) => r.status === "menunggu_review").length;
+        const success = res.results.filter((r) => r.status === "menunggu_review" || r.status === "dipilih").length;
         const failed = res.results.filter((r) => r.status === "gagal").length;
         const notFound = res.results.filter((r) => r.status === "tidak_ditemukan").length;
 
@@ -372,6 +373,10 @@ export default function ImageFinderPage() {
         await loadSummary();
         await loadDuplicates();
         await loadCategories();
+
+        if (res.truncated) {
+          setLastMessage(`Kuota terbatas: diproses ${res.processed} produk. Sisanya dilewati, ulangi setelah kuota tersedia.`);
+        }
 
         if (res.stopped) {
           if (res.stopReason === "rate_limited" || res.stopReason === "quota") {
@@ -758,7 +763,7 @@ export default function ImageFinderPage() {
           </div>
 
           <p className="mt-3 text-xs text-[#64748B]">
-            Estimasi request: {limit} produk ≈ {limit} request SerpApi. Pilih produk spesifik via checkbox di grid, atau kosongkan untuk memproses produk yang belum selesai.
+            Estimasi request: {limit} produk ≈ {limit} request SerpApi. Produk yang belum selesai diproses otomatis.
           </p>
           <button
             type="button"

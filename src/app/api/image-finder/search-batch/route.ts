@@ -30,7 +30,7 @@ function isBatchLocked() {
 
 function acquireBatchLock() {
   if (isBatchLocked()) return false;
-  batchLockUntil = Date.now() + 10 * 60 * 1000;
+  batchLockUntil = Date.now() + 2 * 60 * 1000;
   return true;
 }
 
@@ -144,15 +144,21 @@ export async function POST(request: Request) {
       }
 
       const estimated = products.length + 5;
+      let truncated = false;
       if (estimated > available) {
-        return NextResponse.json(
-          {
-            error: `Kuota SerpApi tersisa ${available}, tetapi estimasi request ${estimated}. Kurangi jumlah produk atau tunggu periode berikutnya.`,
-            available,
-            estimated,
-          },
-          { status: 409 }
-        );
+        const maxProducts = Math.max(0, available - 5);
+        if (maxProducts <= 0) {
+          return NextResponse.json(
+            {
+              error: `Kuota SerpApi tersisa ${available}, tetapi estimasi request minimal 6. Tunggu periode berikutnya.`,
+              available,
+              estimated,
+            },
+            { status: 409 }
+          );
+        }
+        products = products.slice(0, maxProducts);
+        truncated = true;
       }
 
       const provider = await getImageSearchProvider();
@@ -397,6 +403,7 @@ export async function POST(request: Request) {
         processed: products.length,
         stopped: Boolean(stopReason),
         stopReason,
+        truncated,
         results: outcomes.filter(Boolean),
       });
     } finally {
