@@ -168,7 +168,7 @@ function Statistics() {
   );
 }
 
-type ProductImportMode = "baru" | "update";
+type ProductImportMode = "baru" | "update" | "semua";
 
 type ImportResult = {
   berhasil: number;
@@ -213,7 +213,7 @@ function ProductImportCard({
     }
   }
 
-  async function handleImport(mode: "baru" | "update") {
+  async function handleImport(mode: "baru" | "update" | "semua") {
     if (!file) return;
 
     setLoading(true);
@@ -320,12 +320,16 @@ function ProductImportCard({
               }`}
             >
               {loading
-                ? mode === "baru"
+                ? mode === "semua"
+                  ? "Memproses import katalog dan harga..."
+                  : mode === "baru"
                   ? "Mengimport produk baru..."
                   : "Mengupdate data..."
+                : mode === "semua"
+                ? "Import Katalog dan Harga"
                 : mode === "baru"
-                  ? "Import Produk Baru"
-                  : "Import Update Data"}
+                ? "Import Produk Baru"
+                : "Import Update Data"}
             </button>
           </>
         )}
@@ -347,9 +351,11 @@ function ProductImportCard({
             <p className="font-bold text-green-700">
               {result.jenis === "rekap_subkategori"
                 ? "Import rekap selesai!"
-                : result.mode === "update"
-                  ? "Update data selesai!"
-                  : "Import produk baru selesai!"}
+                : result.mode === "semua"
+                  ? "Import katalog dan harga selesai!"
+                  : result.mode === "update"
+                    ? "Update data selesai!"
+                    : "Import produk baru selesai!"}
             </p>
             <p className="mt-1 text-[#172B4D]">
               Berhasil: {result.berhasil} {result.jenis === "rekap_subkategori" ? "rekap" : "produk"}
@@ -368,7 +374,7 @@ function ProductImportCard({
                 <p className="text-[#172B4D]">
                   Deskripsi berubah: {result.deskripsiBerubah ?? 0}
                 </p>
-                {result.mode === "update" && (
+                {(result.mode === "update" || result.mode === "semua") && (
                   <p className="font-semibold text-[#172B4D]">
                     Data diperbarui: {result.dataBerubah ?? 0}
                   </p>
@@ -421,14 +427,9 @@ function ImportExcel() {
       </div>
 
       <ProductImportCard
-        mode="baru"
-        title="Import Data Produk Baru"
-        description="Menambahkan produk baru berdasarkan SKU. Produk yang sudah terdaftar akan dilewati dan tidak diubah."
-      />
-      <ProductImportCard
-        mode="update"
-        title="Import Update Data"
-        description="Memperbarui data produk dari kolom selain Nama Barang dan Kode SKU. Produk dicocokkan berdasarkan SKU; nama dan SKU tidak diubah, dan SKU yang tidak ditemukan akan dilewati."
+        mode="semua"
+        title="Import Katalog dan Update Harga"
+        description="Satu file Excel untuk semua: produk baru otomatis ditambahkan, produk yang sudah ada otomatis diperbarui jika harga atau detailnya berubah. Nama dan SKU produk lama tidak diubah."
       />
     </div>
   );
