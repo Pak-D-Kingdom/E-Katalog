@@ -346,6 +346,18 @@ export async function GET(request: Request) {
             // 1. Sheet Panduan Import
             buildPanduanSheet(workbook);
 
+            // Normalisasi nama kategori agar alias (Bahan Baku & Food Supplies,
+            // Perawatan & Maintenance, Perizinan & Legalitas, Peralatan Dapur)
+            // digabung ke kategori utama saat export.
+            const canonicalCategoryName = (name: string | null | undefined): string => {
+                const normalized = String(name ?? "").trim().toLowerCase();
+                if (normalized.includes("bahan baku")) return "Bahan Baku";
+                if (normalized.includes("peralatan")) return "Peralatan";
+                if (normalized.includes("perizinan")) return "Perizinan";
+                if (normalized.includes("perawatan")) return "Perawatan";
+                return String(name ?? "").trim();
+            };
+
             // 2. Sheet Kategori (Peralatan, Bahan Baku, Perizinan, Perawatan)
             const standardCategories = [
                 "Peralatan",
@@ -355,7 +367,7 @@ export async function GET(request: Request) {
             ];
 
             const categorySheetsToCreate = selectedCategory
-                ? [selectedCategory.nama_kategori]
+                ? [canonicalCategoryName(selectedCategory.nama_kategori)]
                 : standardCategories;
 
             const sheetsMap = new Map<string, any>();
@@ -410,7 +422,7 @@ export async function GET(request: Request) {
 
             // Isi baris produk ke masing-masing sheet kategori
             products.forEach((product) => {
-                const catName = product.kategori?.nama_kategori || "Bahan Baku";
+                const catName = canonicalCategoryName(product.kategori?.nama_kategori) || "Bahan Baku";
                 let ws = sheetsMap.get(catName.toLowerCase());
                 if (!ws) {
                     ws = createCategorySheet(catName);
@@ -419,7 +431,7 @@ export async function GET(request: Request) {
                 const row = ws.addRow([
                     product.nama_produk,
                     product.kode_produk,
-                    product.kategori?.nama_kategori ?? "",
+                    catName,
                     product.subkategori?.nama_subkategori ?? "",
                     product.jenis_harga,
                     product.harga == null ? null : Number(product.harga),
