@@ -664,8 +664,14 @@ export async function POST(request: Request) {
       ])
     );
     const existingByProduct = new Map<string, typeof existingProducts>();
+    const existingByNameGlobal = new Map<string, typeof existingProducts>();
 
     for (const product of existingProducts) {
+      const gKey = normalizeText(product.nama_produk);
+      const gMatches = existingByNameGlobal.get(gKey) ?? [];
+      gMatches.push(product);
+      existingByNameGlobal.set(gKey, gMatches);
+
       if (product.kategori_id === null) continue;
 
       const key =
@@ -1159,7 +1165,14 @@ export async function POST(request: Request) {
         const matchingBySku = skuExcel
           ? existingBySku.get(skuExcel.toLowerCase())
           : undefined;
-        const matchingByName = existingByProduct.get(productKey) ?? [];
+        let matchingByName = existingByProduct.get(productKey) ?? [];
+        if (!matchingBySku && matchingByName.length === 0) {
+          const globalMatches =
+            existingByNameGlobal.get(normalizeText(namaProduk)) ?? [];
+          if (globalMatches.length === 1) {
+            matchingByName = globalMatches;
+          }
+        }
 
         if (
           importMode !== "update" &&
@@ -1246,12 +1259,18 @@ export async function POST(request: Request) {
                   ? current.deskripsi !== deskripsiExcel
                   : current.deskripsi.trim() === LEGACY_DEFAULT_PRODUCT_DESCRIPTION);
               const nextDescription = deskripsiExcel || "";
-              // Ganti foto yang sudah ada hanya jika URL baru valid/tidak rusak.
+              // Ganti foto hanya jika URL baru terisi dan valid/tidak rusak.
+              const currentHasBrokenPhoto =
+                Boolean(current.foto_url) &&
+                (current.foto_url!.includes("lookaside.instagram.com") ||
+                  current.foto_url!.includes("lookaside.fbsbx.com"));
               const photoChanged =
                 hasFotoColumn &&
                 Boolean(fotoUrl) &&
                 (!current.foto_url ||
-                  (fotoUrl !== current.foto_url && allowPhotoReplace));
+                  currentHasBrokenPhoto ||
+                  (fotoUrl !== current.foto_url && allowPhotoReplace)) &&
+                current.foto_url !== fotoUrl;
               const stockChanged =
                 hasStokColumn && current.stok !== stok;
               const currentNutrition =
