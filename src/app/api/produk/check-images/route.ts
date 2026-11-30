@@ -8,14 +8,23 @@ const CONCURRENCY = 8;
 const TIMEOUT_MS = 7000;
 
 async function checkOne(url: string): Promise<boolean> {
+  if (url.includes("lookaside.instagram.com") || url.includes("lookaside.fbsbx.com")) {
+    return false;
+  }
+
   // returns true if image is available
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const headers = {
+    Range: "bytes=0-0",
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  };
   try {
     // Try partial GET first (minimizes payload).
     let res = await fetch(url, {
       method: "GET",
-      headers: { Range: "bytes=0-0" },
+      headers,
       signal: controller.signal,
       cache: "no-store",
     });
@@ -24,6 +33,9 @@ async function checkOne(url: string): Promise<boolean> {
       // Server doesn't support Range; retry full GET.
       res = await fetch(url, {
         method: "GET",
+        headers: {
+          "User-Agent": headers["User-Agent"],
+        },
         signal: controller.signal,
         cache: "no-store",
       });
