@@ -1179,8 +1179,11 @@ export async function POST(request: Request) {
                   ? current.deskripsi !== deskripsiExcel
                   : current.deskripsi.trim() === LEGACY_DEFAULT_PRODUCT_DESCRIPTION);
               const nextDescription = deskripsiExcel || "";
+              // Jangan pernah mengubah/menghapus foto produk yang sudah ada di database
               const photoChanged =
-                hasFotoColumn && current.foto_url !== fotoUrl;
+                hasFotoColumn &&
+                !current.foto_url &&
+                Boolean(fotoUrl);
               const stockChanged =
                 hasStokColumn && current.stok !== stok;
               const currentNutrition =

@@ -96,7 +96,7 @@ const empty: ProductForm = {
   tersedia: true,
 };
 
-const PAGE_SIZE = 4;
+const PAGE_SIZE = 10;
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
