@@ -296,7 +296,6 @@ export async function GET(request: Request) {
             "Harga Maksimal (IDR)",
             "Satuan Produk",
             "Deskripsi Lengkap",
-            "Foto URL",
         ];
 
         const rows = products.map((product) => [
@@ -310,7 +309,6 @@ export async function GET(request: Request) {
             product.harga_max == null ? "" : Number(product.harga_max),
             product.satuan,
             product.deskripsi,
-            product.foto_url ?? "",
         ]);
 
         // ==========================================
@@ -388,7 +386,6 @@ export async function GET(request: Request) {
                     { width: 20 },
                     { width: 18 },
                     { width: 60 },
-                    { width: 35 },
                 ];
 
                 const headerRow = ws.addRow(headers);
@@ -439,7 +436,6 @@ export async function GET(request: Request) {
                     product.harga_max == null ? null : Number(product.harga_max),
                     product.satuan,
                     product.deskripsi,
-                    product.foto_url ?? "",
                 ]);
 
                 row.eachCell((cell: any) => {
@@ -517,7 +513,6 @@ export async function GET(request: Request) {
             "Satuan Produk",
             "Deskripsi Lengkap",
             "Slug URL",
-            "Foto URL",
             "Status",
         ];
 
@@ -540,7 +535,6 @@ export async function GET(request: Request) {
             <td>${escapeHtml(product.satuan || "-")}</td>
             <td>${escapeHtml(product.deskripsi)}</td>
             <td>${escapeHtml(product.slug)}</td>
-            <td>${escapeHtml(product.foto_url ?? "-")}</td>
             <td>${product.tersedia ? "Aktif" : "Nonaktif"}</td>
           </tr>
         `;
