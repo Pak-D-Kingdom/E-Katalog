@@ -37,7 +37,7 @@ export async function GET(request: Request) {
       }
 
       const requestedPage = Number(searchParams.get("page") ?? "1");
-      const pageSize = Number(searchParams.get("pageSize") ?? "4");
+      const pageSize = Number(searchParams.get("pageSize") ?? "10");
       const categoryId = searchParams.get("kategori");
       const subcategoryId = searchParams.get("subkategori");
       const query = searchParams.get("q")?.trim() ?? "";
