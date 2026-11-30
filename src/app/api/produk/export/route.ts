@@ -41,6 +41,172 @@ function formatRupiah(value: unknown): string {
     }).format(Number(value));
 }
 
+function buildPanduanSheet(workbook: any) {
+    const ws = workbook.addWorksheet("Panduan Import", {
+        views: [{ showGridLines: true }],
+    });
+
+    ws.columns = [
+        { width: 12 },
+        { width: 45 },
+        { width: 25 },
+        { width: 25 },
+        { width: 25 },
+        { width: 18 },
+    ];
+
+    // R1: Judul Utama
+    ws.mergeCells("A1:F1");
+    const r1 = ws.getCell("A1");
+    r1.value = "TEMPLATE MASTER IMPORT PRODUK — DAPURKITA";
+    r1.font = { bold: true, size: 16, color: { argb: "FFFFFFFF" }, name: "Arial" };
+    r1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF172B4D" } };
+    r1.alignment = { horizontal: "left", vertical: "middle" };
+    ws.getRow(1).height = 34;
+
+    // R2: Subjudul
+    ws.mergeCells("A2:F2");
+    const r2 = ws.getCell("A2");
+    r2.value = "Format baku mengikuti Form Input Produk / Kelola Produk (CRUD) website E-Katalog MBG";
+    r2.font = { italic: true, size: 10, color: { argb: "FF172B4D" }, name: "Arial" };
+    r2.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF0FC" } };
+    r2.alignment = { vertical: "middle" };
+    ws.getRow(2).height = 24;
+
+    // R4: CARA PAKAI Header
+    ws.mergeCells("A4:F4");
+    const r4 = ws.getCell("A4");
+    r4.value = "CARA PAKAI";
+    r4.font = { bold: true, size: 11, color: { argb: "FFFFFFFF" }, name: "Arial" };
+    r4.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFA83D00" } };
+    r4.alignment = { vertical: "middle" };
+    ws.getRow(4).height = 22;
+
+    // R5-R13: Petunjuk Pemakaian
+    const guides = [
+        [1, "Isi data pada sheet kategori yang sesuai: Bahan Baku, Peralatan, Perizinan, atau Perawatan."],
+        [2, "JANGAN mengubah nama sheet atau nama header pada baris pertama."],
+        [3, "Satu baris mewakili satu produk. Baris yang seluruh kolomnya kosong akan diabaikan."],
+        [4, "Kolom Kategori harus sesuai dengan nama sheet tempat data diisi."],
+        [5, "Kode SKU boleh dikosongkan bila ingin dibuat otomatis oleh sistem import. Slug URL dibuat otomatis oleh website berdasarkan Nama Barang dan tidak perlu diisi di Excel."],
+        [6, "Foto URL diisi dengan URL gambar yang bisa diakses oleh website. File gambar tidak ditempel langsung ke sel Excel."],
+        [7, "Satuan Produk dan Deskripsi Lengkap sebaiknya diisi sesuai data produk."],
+        [8, "Subkategori boleh dikosongkan. Jika diisi, gunakan nama subkategori pada kategori yang sama."],
+        [9, "Simpan file dalam format .xlsx sebelum melakukan import."],
+    ];
+
+    guides.forEach(([num, text], idx) => {
+        const rowNum = 5 + idx;
+        ws.mergeCells(`B${rowNum}:F${rowNum}`);
+        const row = ws.getRow(rowNum);
+        row.height = idx === 4 ? 45 : idx === 5 ? 40 : 26;
+
+        const cellA = row.getCell(1);
+        cellA.value = num;
+        cellA.font = { bold: true, size: 11, color: { argb: "FF172B4D" }, name: "Arial" };
+        cellA.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF3FF" } };
+        cellA.alignment = { horizontal: "center", vertical: "middle" };
+
+        const cellB = row.getCell(2);
+        cellB.value = text;
+        cellB.font = { size: 10, color: { argb: "FF172B4D" }, name: "Arial" };
+        cellB.alignment = { vertical: "middle", wrapText: true };
+    });
+
+    // R16: Aturan Pengisian Harga Header
+    ws.mergeCells("A16:F16");
+    const r16 = ws.getCell("A16");
+    r16.value = "ATURAN PENGISIAN HARGA";
+    r16.font = { bold: true, size: 11, color: { argb: "FFFFFFFF" }, name: "Arial" };
+    r16.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFA83D00" } };
+    r16.alignment = { vertical: "middle" };
+    ws.getRow(16).height = 22;
+
+    // R17: Header table aturan harga
+    ws.mergeCells("C17:F17");
+    const r17 = ws.getRow(17);
+    r17.height = 26;
+    [
+        [1, "Jenis Harga"],
+        [2, "Kolom yang Diisi"],
+        [3, "Kolom yang Dikosongkan"],
+    ].forEach(([col, val]) => {
+        const cell = r17.getCell(col as number);
+        cell.value = val;
+        cell.font = { bold: true, size: 10, color: { argb: "FF172B4D" }, name: "Arial" };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF3FF" } };
+        cell.alignment = { vertical: "middle", wrapText: true };
+    });
+
+    // R18: Tetap
+    ws.mergeCells("C18:F18");
+    const r18 = ws.getRow(18);
+    r18.height = 28;
+    r18.getCell(1).value = "tetap";
+    r18.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF7EF" } };
+    r18.getCell(1).font = { bold: true, size: 10, color: { argb: "FF21804A" }, name: "Arial" };
+    r18.getCell(2).value = "Harga Tetap (IDR)";
+    r18.getCell(3).value = "Harga Minimal dan Harga Maksimal";
+    [1, 2, 3].forEach((c) => {
+        r18.getCell(c).alignment = { vertical: "middle", wrapText: true };
+    });
+
+    // R19: Rentang
+    ws.mergeCells("C19:F19");
+    const r19 = ws.getRow(19);
+    r19.height = 28;
+    r19.getCell(1).value = "rentang";
+    r19.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEAF0FC" } };
+    r19.getCell(1).font = { bold: true, size: 10, color: { argb: "FF172B4D" }, name: "Arial" };
+    r19.getCell(2).value = "Harga Minimal (IDR) dan Harga Maksimal (IDR)";
+    r19.getCell(3).value = "Harga Tetap (IDR)";
+    [1, 2, 3].forEach((c) => {
+        r19.getCell(c).alignment = { vertical: "middle", wrapText: true };
+    });
+
+    // R21: CONTOH PENGISIAN Header
+    ws.mergeCells("A21:F21");
+    const r21 = ws.getCell("A21");
+    r21.value = "CONTOH PENGISIAN (HANYA CONTOH — JANGAN SALIN SEBAGAI DATA PRODUK)";
+    r21.font = { bold: true, size: 11, color: { argb: "FFFFFFFF" }, name: "Arial" };
+    r21.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFA83D00" } };
+    r21.alignment = { vertical: "middle" };
+    ws.getRow(21).height = 24;
+
+    // R22: Header Contoh
+    const r22 = ws.getRow(22);
+    r22.height = 28;
+    ["Nama Barang", "Jenis Harga", "Harga Tetap (IDR)", "Harga Minimal (IDR)", "Harga Maksimal (IDR)", "Satuan Produk"].forEach((sh, idx) => {
+        const c = r22.getCell(idx + 1);
+        c.value = sh;
+        c.font = { bold: true, size: 9, color: { argb: "FF172B4D" }, name: "Arial" };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF3FF" } };
+        c.alignment = { vertical: "middle", wrapText: true };
+    });
+
+    // R23: Sample 1
+    const r23 = ws.getRow(23);
+    r23.height = 24;
+    r23.values = [, "Kompor Gas Komersial", "tetap", 280000, null, null, "unit"];
+    r23.getCell(3).numFmt = '"Rp " #,##0';
+
+    // R24: Sample 2
+    const r24 = ws.getRow(24);
+    r24.height = 24;
+    r24.values = [, "Instalasi Dapur", "rentang", null, 1000000, 1500000, "paket"];
+    r24.getCell(4).numFmt = '"Rp " #,##0';
+    r24.getCell(5).numFmt = '"Rp " #,##0';
+
+    // R26: Catatan
+    ws.mergeCells("A26:F26");
+    const r26 = ws.getCell("A26");
+    r26.value = "PENTING: Template mengikuti struktur CRUD website. Slug URL dibuat otomatis oleh website berdasarkan Nama Barang. Kolom ketersediaan tidak diperlukan; produk hasil import dapat diatur aktif melalui CRUD. Endpoint import perlu membaca header template terbaru, termasuk jenis harga tetap/rentang, satuan, deskripsi, SKU, dan foto.";
+    r26.font = { bold: true, size: 9, color: { argb: "FF9A3412" }, name: "Arial" };
+    r26.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF4E5" } };
+    r26.alignment = { vertical: "middle", wrapText: true };
+    ws.getRow(26).height = 38;
+}
+
 export async function GET(request: Request) {
     try {
         await requireAdmin();
@@ -120,7 +286,6 @@ export async function GET(request: Request) {
             selectedCategory?.nama_kategori ?? "Semua Kategori";
 
         const headers = [
-            "ID Produk",
             "Nama Barang",
             "Kode SKU",
             "Kategori",
@@ -131,15 +296,10 @@ export async function GET(request: Request) {
             "Harga Maksimal (IDR)",
             "Satuan Produk",
             "Deskripsi Lengkap",
-            "Slug URL",
             "Foto URL",
-            "Tersedia",
-            "Dibuat Pada",
-            "Diperbarui Pada",
         ];
 
         const rows = products.map((product) => [
-            product.id,
             product.nama_produk,
             product.kode_produk,
             product.kategori?.nama_kategori ?? "",
@@ -150,11 +310,7 @@ export async function GET(request: Request) {
             product.harga_max == null ? "" : Number(product.harga_max),
             product.satuan,
             product.deskripsi,
-            product.slug,
             product.foto_url ?? "",
-            product.tersedia ? "TRUE" : "FALSE",
-            product.dibuat_pada.toISOString(),
-            product.diperbarui_pada.toISOString(),
         ]);
 
         // ==========================================
@@ -187,117 +343,80 @@ export async function GET(request: Request) {
             workbook.title = "KATALOG PRODUK CV Beli Indonesia";
             workbook.created = new Date();
 
-            const worksheet = workbook.addWorksheet("Katalog Produk", {
-                views: [
-                    {
-                        state: "frozen",
-                        ySplit: 4,
-                    },
-                ],
-            });
+            // 1. Sheet Panduan Import
+            buildPanduanSheet(workbook);
 
-            // Lebar masing-masing kolom.
-            worksheet.columns = [
-                { width: 12 },
-                { width: 32 },
-                { width: 20 },
-                { width: 28 },
-                { width: 25 },
-                { width: 16 },
-                { width: 20 },
-                { width: 20 },
-                { width: 20 },
-                { width: 18 },
-                { width: 45 },
-                { width: 28 },
-                { width: 40 },
-                { width: 14 },
-                { width: 23 },
-                { width: 23 },
+            // 2. Sheet Kategori (Peralatan, Bahan Baku, Perizinan, Perawatan)
+            const standardCategories = [
+                "Peralatan",
+                "Bahan Baku",
+                "Perizinan",
+                "Perawatan",
             ];
 
-            // Judul laporan.
-            worksheet.mergeCells(1, 1, 1, headers.length);
+            const categorySheetsToCreate = selectedCategory
+                ? [selectedCategory.nama_kategori]
+                : standardCategories;
 
-            const titleCell = worksheet.getCell("A1");
-            titleCell.value = "KATALOG PRODUK CV Beli Indonesia";
-            titleCell.font = {
-                name: "Arial",
-                size: 16,
-                bold: true,
-                color: { argb: "FFFFFFFF" },
+            const sheetsMap = new Map<string, any>();
+
+            const createCategorySheet = (sheetName: string) => {
+                const ws = workbook.addWorksheet(sheetName, {
+                    views: [{ state: "frozen", ySplit: 1 }],
+                });
+
+                ws.columns = [
+                    { width: 35 },
+                    { width: 20 },
+                    { width: 24 },
+                    { width: 26 },
+                    { width: 16 },
+                    { width: 20 },
+                    { width: 20 },
+                    { width: 20 },
+                    { width: 18 },
+                    { width: 60 },
+                    { width: 35 },
+                ];
+
+                const headerRow = ws.addRow(headers);
+                headerRow.height = 35;
+                headerRow.eachCell((cell: any) => {
+                    cell.font = {
+                        name: "Arial",
+                        size: 10,
+                        bold: true,
+                        color: { argb: "FFFFFFFF" },
+                    };
+                    cell.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FF172B4D" },
+                    };
+                    cell.alignment = {
+                        horizontal: "center",
+                        vertical: "middle",
+                        wrapText: true,
+                    };
+                });
+
+                sheetsMap.set(sheetName.toLowerCase(), ws);
+                return ws;
             };
-            titleCell.fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FF172B4D" },
-            };
-            titleCell.alignment = {
-                horizontal: "center",
-                vertical: "middle",
-            };
 
-            worksheet.getRow(1).height = 32;
+            for (const name of categorySheetsToCreate) {
+                createCategorySheet(name);
+            }
 
-            // Informasi kategori dan jumlah produk.
-            worksheet.mergeCells(2, 1, 2, headers.length);
-
-            const infoCell = worksheet.getCell("A2");
-            infoCell.value =
-                `Kategori: ${categoryName} | Tanggal Export: ${today} | Total Produk: ${products.length}`;
-
-            infoCell.font = {
-                name: "Arial",
-                size: 10,
-                color: { argb: "FF475569" },
-            };
-
-            infoCell.alignment = {
-                vertical: "middle",
-            };
-
-            worksheet.getRow(2).height = 24;
-
-            // Baris ketiga untuk jarak.
-            worksheet.getRow(3).height = 10;
-
-            // Header tabel pada baris keempat.
-            const headerRow = worksheet.addRow(headers);
-
-            headerRow.height = 32;
-
-            headerRow.eachCell((cell: any) => {
-                cell.font = {
-                    name: "Arial",
-                    size: 10,
-                    bold: true,
-                    color: { argb: "FFFFFFFF" },
-                };
-
-                cell.fill = {
-                    type: "pattern",
-                    pattern: "solid",
-                    fgColor: { argb: "FFA83D00" },
-                };
-
-                cell.alignment = {
-                    horizontal: "center",
-                    vertical: "middle",
-                    wrapText: true,
-                };
-
-                cell.border = {
-                    top: { style: "thin", color: { argb: "FFDCE4F0" } },
-                    bottom: { style: "thin", color: { argb: "FFDCE4F0" } },
-                    left: { style: "thin", color: { argb: "FFDCE4F0" } },
-                    right: { style: "thin", color: { argb: "FFDCE4F0" } },
-                };
-            });
-
-            // Isi tabel produk.
+            // Isi baris produk ke masing-masing sheet kategori
             products.forEach((product) => {
-                const row = worksheet.addRow([
-                    product.id,
+                const catName = product.kategori?.nama_kategori || "Bahan Baku";
+                let ws = sheetsMap.get(catName.toLowerCase());
+                if (!ws) {
+                    ws = createCategorySheet(catName);
+                }
+
+                const row = ws.addRow([
                     product.nama_produk,
                     product.kode_produk,
                     product.kategori?.nama_kategori ?? "",
@@ -308,14 +427,8 @@ export async function GET(request: Request) {
                     product.harga_max == null ? null : Number(product.harga_max),
                     product.satuan,
                     product.deskripsi,
-                    product.slug,
                     product.foto_url ?? "",
-                    product.tersedia ? "Aktif" : "Nonaktif",
-                    product.dibuat_pada,
-                    product.diperbarui_pada,
                 ]);
-
-                row.height = 30;
 
                 row.eachCell((cell: any) => {
                     cell.font = {
@@ -323,12 +436,10 @@ export async function GET(request: Request) {
                         size: 10,
                         color: { argb: "FF172B4D" },
                     };
-
                     cell.alignment = {
-                        vertical: "middle",
+                        vertical: "top",
                         wrapText: true,
                     };
-
                     cell.border = {
                         bottom: {
                             style: "thin",
@@ -337,43 +448,33 @@ export async function GET(request: Request) {
                     };
                 });
 
-                // Warna baris selang-seling.
                 if (row.number % 2 === 1) {
                     row.eachCell((cell: any) => {
                         cell.fill = {
                             type: "pattern",
                             pattern: "solid",
-                            fgColor: { argb: "FFF5F8FC" },
+                            fgColor: { argb: "FFF8FAFD" },
                         };
                     });
                 }
 
-                // Format harga rupiah.
-                [7, 8, 9].forEach((columnNumber) => {
-                    row.getCell(columnNumber).numFmt = '"Rp" #,##0';
-                    row.getCell(columnNumber).alignment = {
+                [6, 7, 8].forEach((col) => {
+                    const cell = row.getCell(col);
+                    cell.numFmt = '"Rp " #,##0';
+                    cell.alignment = {
                         horizontal: "right",
-                        vertical: "middle",
+                        vertical: "top",
                     };
-                });
-
-                // Format tanggal.
-                [15, 16].forEach((columnNumber) => {
-                    row.getCell(columnNumber).numFmt = "dd/mm/yyyy hh:mm";
                 });
             });
 
-            // Filter otomatis pada header tabel.
-            worksheet.autoFilter = {
-                from: {
-                    row: 4,
-                    column: 1,
-                },
-                to: {
-                    row: Math.max(4, products.length + 4),
-                    column: headers.length,
-                },
-            };
+            // Filter otomatis pada header tabel setiap sheet
+            for (const ws of sheetsMap.values()) {
+                ws.autoFilter = {
+                    from: { row: 1, column: 1 },
+                    to: { row: Math.max(1, ws.rowCount), column: headers.length },
+                };
+            }
 
             // Membuat file Excel.
             const excelBuffer = await workbook.xlsx.writeBuffer();
