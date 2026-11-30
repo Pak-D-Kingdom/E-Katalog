@@ -136,6 +136,7 @@ export default function ProductsPage() {
   const [photoMessage, setPhotoMessage] = useState("");
   const [manualUrls, setManualUrls] = useState<Record<number, string>>({});
   const [manualChecking, setManualChecking] = useState<Record<number, boolean>>({});
+  const [photoQuota, setPhotoQuota] = useState<number | null>(null);
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -724,6 +725,7 @@ export default function ProductsPage() {
     setPhotoCandidates({});
     setManualUrls({});
     setPhotoLoading(true);
+    setPhotoQuota(null);
     try {
       const params = new URLSearchParams({
         admin: "1",
@@ -731,6 +733,14 @@ export default function ProductsPage() {
       });
       const result = await api<{ produk: Product[] }>(`/api/produk?${params}`);
       if (Array.isArray(result.produk)) setPhotoProducts(result.produk);
+      try {
+        const q = await api<{ totalSearchesLeft: number | null; planSearchesLeft: number | null }>(
+          "/api/image-finder/quota"
+        );
+        setPhotoQuota(q.totalSearchesLeft ?? q.planSearchesLeft ?? null);
+      } catch {
+        setPhotoQuota(null);
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -751,16 +761,18 @@ export default function ProductsPage() {
     setPhotoSearching(true);
     setPhotoMessage("");
     try {
-      await api("/api/image-finder/search-batch", {
-        method: "POST",
-        body: JSON.stringify({
-          productIds: Array.from(selectedIds),
-          candidates: 5,
-          force: true,
-          autoSelect: false,
-        }),
-      });
-      // Ambil kandidat terbaru
+      const res = await api<{ processed: number; truncated?: boolean; results: { productId: number; status: string; error?: string }[] }>(
+        "/api/image-finder/search-batch",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            productIds: Array.from(selectedIds),
+            candidates: 5,
+            force: true,
+            autoSelect: false,
+          }),
+        }
+      );
       const params = new URLSearchParams({
         ids: Array.from(selectedIds).join(","),
       });
@@ -772,7 +784,53 @@ export default function ProductsPage() {
         map[p.id] = p.kandidat ?? [];
       }
       setPhotoCandidates(map);
-      setPhotoMessage("Pencarian selesai. Pilih gambar untuk setiap produk.");
+      if (res.truncated) {
+        setPhotoMessage(`Kuota terbatas: diproses ${res.processed} produk, sisanya dilewati. Sisa kuota: ${Math.max(0, (photoQuota ?? 0) - (res.processed ?? 0))}.`);
+      } else {
+        setPhotoMessage("Pencarian selesai. Pilih gambar untuk setiap produk.");
+      }
+      // refresh quota
+      try {
+        const q = await api<{ totalSearchesLeft: number | null; planSearchesLeft: number | null }>(
+          "/api/image-finder/quota?force=1"
+        );
+        setPhotoQuota(q.totalSearchesLeft ?? q.planSearchesLeft ?? null);
+      } catch {}
+    } catch (e) {
+      setPhotoMessage((e as Error).message);
+    } finally {
+      setPhotoSearching(false);
+    }
+  }
+
+  async function searchOnePhoto(productId: number) {
+    setPhotoSearching(true);
+    setPhotoMessage("");
+    try {
+      await api("/api/image-finder/search-batch", {
+        method: "POST",
+        body: JSON.stringify({
+          productIds: [productId],
+          candidates: 5,
+          force: true,
+          autoSelect: false,
+        }),
+      });
+      const params = new URLSearchParams({ ids: String(productId) });
+      const data = await api<{ products: { id: number; kandidat: PhotoCandidate[] }[] }>(
+        `/api/image-finder/products?${params}`
+      );
+      const p = data.products?.[0];
+      if (p) {
+        setPhotoCandidates((prev) => ({ ...prev, [productId]: p.kandidat ?? [] }));
+      }
+      setPhotoMessage("Pencarian selesai. Pilih gambar.");
+      try {
+        const q = await api<{ totalSearchesLeft: number | null; planSearchesLeft: number | null }>(
+          "/api/image-finder/quota?force=1"
+        );
+        setPhotoQuota(q.totalSearchesLeft ?? q.planSearchesLeft ?? null);
+      } catch {}
     } catch (e) {
       setPhotoMessage((e as Error).message);
     } finally {
@@ -965,14 +1023,21 @@ export default function ProductsPage() {
               <p className="py-6 text-center text-sm text-[#64748B]">Memuat produk...</p>
             ) : photoModalTab === "finder" ? (
               <div className="space-y-4">
-                <button
-                  type="button"
-                  onClick={() => void runPhotoSearch()}
-                  disabled={photoSearching}
-                  className="flex items-center gap-2 rounded-md bg-[#A83D00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#873100] disabled:opacity-50"
-                >
-                  {photoSearching ? "Mencari..." : "Cari gambar untuk terpilih"}
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void runPhotoSearch()}
+                    disabled={photoSearching}
+                    className="flex items-center gap-2 rounded-md bg-[#A83D00] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#873100] disabled:opacity-50"
+                  >
+                    {photoSearching ? "Mencari..." : "Cari gambar untuk terpilih"}
+                  </button>
+                  {photoQuota !== null && (
+                    <span className="text-xs text-[#64748B]">
+                      Sisa kuota SerpApi: <b>{photoQuota}</b>
+                    </span>
+                  )}
+                </div>
                 {photoProducts.map((product) => (
                   <div key={product.id} className="rounded-md border border-[#E5EAF3] p-3">
                     <div className="mb-2 flex items-center gap-3">
@@ -987,6 +1052,14 @@ export default function ProductsPage() {
                         <p className="truncate text-xs font-bold text-[#172B4D]">{product.nama_produk}</p>
                         <p className="text-[10px] text-[#64748B]">{product.kode_produk}</p>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => void searchOnePhoto(product.id)}
+                        disabled={photoSearching}
+                        className="ml-auto rounded-md border border-[#E5EAF3] bg-white px-2 py-1 text-[10px] font-bold text-[#172B4D] transition hover:bg-[#F8FAFD] disabled:opacity-50"
+                      >
+                        Cari
+                      </button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {(photoCandidates[product.id] ?? []).map((c) => (
