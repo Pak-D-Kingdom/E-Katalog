@@ -152,13 +152,24 @@ function HomeHeroSlider({
   };
 
   return (
-    <div
-      role="region"
-      aria-label={`Sorotan katalog ${instanceName}`}
-      aria-roledescription="carousel"
-      className="relative mx-auto aspect-[16/7] w-full overflow-hidden bg-[#F1F5F9]"
-      style={{ width: "min(100%, calc((100svh - 80px) * 16 / 7))" }}
-    >
+    <div className="relative w-full overflow-hidden bg-[#F1F5F9]">
+      {/* Pengisi celah kiri-kanan: slide aktif, di-blur (gambar utama tetap utuh). */}
+      {homeSlides.length > 0 && (
+        <img
+          src={homeSlides[activeSlide]}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-2xl"
+        />
+      )}
+
+      <div
+        role="region"
+        aria-label={`Sorotan katalog ${instanceName}`}
+        aria-roledescription="carousel"
+        className="relative mx-auto aspect-[16/7] w-full overflow-hidden"
+        style={{ width: "min(100%, calc((100svh - 80px) * 16 / 7))" }}
+      >
       <div
         onTransitionEnd={handleTransitionEnd}
         className={`flex h-full w-full ${
@@ -234,6 +245,7 @@ function HomeHeroSlider({
           d="M0 76c165-52 289-37 451-10 174 29 312 30 486-1 178-32 331-66 503-8v80H0Z"
         />
       </svg>
+    </div>
     </div>
   );
 }
