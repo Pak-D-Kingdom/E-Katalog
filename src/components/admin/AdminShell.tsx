@@ -5,6 +5,7 @@ import { LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
+import PageTransition from "@/components/PageTransition";
 import { api } from "@/lib/types";
 import Swal from "sweetalert2";
 
@@ -109,7 +110,7 @@ export default function AdminShell({
   }, []);
 
   return (
-    <div className="admin-area min-h-screen bg-[#F2F5FC]">
+    <div className="admin-area min-h-screen bg-[#F1F5F9]">
       {mobileOpen && (
         <button
           type="button"
@@ -120,7 +121,8 @@ export default function AdminShell({
       )}
 
       <aside
-        className={`fixed left-0 top-0 z-[60] h-screen w-[230px] transition-transform duration-300 lg:z-50 lg:transition-[width,transform] ${
+        style={{ position: "fixed", top: 0, bottom: 0, left: 0, height: "100vh" }}
+        className={`left-0 top-0 z-[60] h-screen w-[230px] transition-transform duration-300 lg:z-50 lg:transition-[width,transform] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } lg:translate-x-0 ${desktopCollapsed ? "lg:w-[76px]" : "lg:w-[230px]"}`}
         aria-label="Navigasi admin"
@@ -138,7 +140,7 @@ export default function AdminShell({
           desktopCollapsed ? "lg:ml-[76px]" : "lg:ml-[230px]"
         }`}
       >
-        <header className="relative sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#E5EAF3] bg-white/95 px-4 backdrop-blur sm:px-6 lg:h-16">
+        <header className="relative sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#DCE7FA] bg-white/95 px-4 backdrop-blur sm:px-6 lg:h-16">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -209,7 +211,7 @@ export default function AdminShell({
           )}
         </header>
 
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
     </div>
   );

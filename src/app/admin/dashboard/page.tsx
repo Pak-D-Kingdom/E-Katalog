@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 
 import {
   Activity,
@@ -13,7 +12,6 @@ import {
   Star,
   ArrowUpRight,
   FileSpreadsheet,
-  History,
   X,
 } from "lucide-react";
 
@@ -24,30 +22,33 @@ import DashboardBottom from "@/components/admin/dashboard/DashboardBottom";
 
 function WelcomePanel() {
   return (
-    <section className="flex flex-col justify-between gap-5 rounded-xl border border-[#E8ECF4] bg-white p-5 sm:flex-row sm:items-center sm:px-6">
+    <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-7">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F8EDE7] text-[#A83D00]">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E8F0FF] text-[#2563EB]">
           <ChartNoAxesCombined size={21} />
         </div>
 
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-[#172B4D]">
-              Pusat Kendali Pengadaan
+            <h1 className="text-xl font-bold tracking-tight text-[#0F2B5C] sm:text-2xl">
+              Pusat Kendali Pengadaan & Pengambilan Keputusan
             </h1>
+            <span className="rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[10px] font-bold text-[#2563EB]">DASHBOARD ADMIN</span>
           </div>
 
-          <p className="mt-1 max-w-xl text-xs leading-5 text-[#64748B]">
+          <p className="mt-1 max-w-2xl text-sm leading-5 text-[#596780]">
             Monitoring ketersediaan SKU komersial, pipeline konversi
             WhatsApp, dan aktivasi beranda publik.
           </p>
         </div>
       </div>
-
+      <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+        <span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-xs font-semibold text-[#172B4D]">E-Katalog MBG</span>
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Sistem Aktif</span>
+      </div>
     </section>
   );
 }
-
 function Statistics() {
   const [data, setData] = useState({
     produkAktif: 0,
@@ -83,9 +84,9 @@ function Statistics() {
       suffix: "SKU Aktif",
       description: "Data produk dari database",
       icon: ClipboardCheck,
-      color: "text-[#A83D00]",
-      background: "bg-[#FFF4ED]",
-      footer: "bg-[#FBF4F0]",
+      color: "text-[#2563EB]",
+      background: "bg-[#DBEAFE]",
+      footer: "bg-[#EEF3FF]",
     },
     {
       title: "STRUKTUR KATALOG",
@@ -103,9 +104,9 @@ function Statistics() {
       suffix: "Permintaan",
       description: "Total permintaan penawaran tercatat",
       icon: MessageSquare,
-      color: "text-[#A83D00]",
-      background: "bg-[#FFF0E9]",
-      footer: "bg-[#FAEEE8]",
+      color: "text-[#2563EB]",
+      background: "bg-[#DBEAFE]",
+      footer: "bg-[#EEF3FF]",
     },
     {
       title: "PRODUK PALING BANYAK DIBELI",
@@ -115,7 +116,7 @@ function Statistics() {
         data.produkPalingBanyakDibeli?.namaProduk ??
         "Belum ada data pembelian",
       icon: Star,
-      color: "text-[#A83D00]",
+      color: "text-[#2563EB]",
       background: "bg-[#E8F0FF]",
       footer: "bg-[#F0F4FC]",
     },
@@ -154,7 +155,7 @@ function Statistics() {
             <div
               className={`absolute bottom-0 left-0 right-0 min-h-12 px-4 py-2 ${item.footer}`}
             >
-              <p className="flex items-center gap-1 text-[10px] font-semibold text-[#A83D00]">
+              <p className="flex items-center gap-1 text-[10px] font-semibold text-[#2563EB]">
                 <ArrowUpRight size={12} />
                 {item.description}
               </p>
@@ -167,7 +168,6 @@ function Statistics() {
     </section>
   );
 }
-
 type ProductImportMode = "baru" | "update";
 
 type ImportResult = {
@@ -251,7 +251,7 @@ function ProductImportCard({
   }
 
   return (
-    <section className="flex flex-col gap-5 rounded-xl border border-[#E8ECF4] bg-white p-5 sm:flex-row sm:items-start sm:justify-between">
+    <section id={`aksi-import-${mode}`} className="scroll-mt-28 flex flex-col gap-5 rounded-xl border border-[#E8ECF4] bg-white p-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8F0FF] text-[#172B4D]">
           <FileSpreadsheet size={21} />
@@ -261,9 +261,6 @@ function ProductImportCard({
           <h2 className="text-base font-bold text-[#172B4D]">
             {title}
           </h2>
-          <p className="mt-1 text-xs text-[#64748B]">
-            {description}
-          </p>
           <p className="mt-2 text-[11px] text-[#64748B]">
             Format .xlsx, .xls, atau .csv. Header kolom deskripsi harus
             “Deskripsi” atau “Description”.
@@ -272,7 +269,7 @@ function ProductImportCard({
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#A83D00] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#873100]">
+        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F2B5C] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0b2148]">
           <FileSpreadsheet size={17} />
           Pilih File Excel
 
@@ -409,17 +406,7 @@ function ProductImportCard({
 
 function ImportExcel() {
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Link
-          href="/admin/dashboard/riwayat-harga"
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-[#DCE4F0] bg-white px-4 text-sm font-bold text-[#172B4D] transition hover:bg-[#F8FAFD]"
-        >
-          <History size={17} />
-          Riwayat Perubahan Produk
-        </Link>
-      </div>
-
+    <div id="aksi-import" className="space-y-4">
       <ProductImportCard
         mode="baru"
         title="Import Data Produk Baru"
@@ -459,15 +446,12 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen space-y-5 p-4 sm:p-6 lg:p-7">
+    <div className="mx-auto min-h-screen max-w-[1680px] space-y-5 bg-[#F1F5F9] p-4 sm:p-6 lg:p-8">
       <WelcomePanel />
 
       <Statistics />
 
       <QuickActions onExport={handleExport} />
-
-      {/* Import Data Excel */}
-      <ImportExcel />
 
       <InventoryPortfolio />
 
@@ -475,3 +459,4 @@ export default function AdminDashboard() {
     </div>
   );
 }
+

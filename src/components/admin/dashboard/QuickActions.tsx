@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
   PhoneCall,
   Zap,
   X,
+  FileSpreadsheet,
 } from "lucide-react";
 
 interface Category {
@@ -18,14 +20,27 @@ interface Category {
 }
 
 interface QuickActionsProps {
+  children?: ReactNode;
   onExport?: (
     kategoriId: number | null,
     format: "csv" | "xlsx" | "pdf"
   ) => void;
 }
 
+function ActionTooltip({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <span className="group relative inline-flex">
+      {children}
+      <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-40 mt-2 w-56 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-left text-xs font-medium leading-5 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        {text}
+      </span>
+    </span>
+  );
+}
+
 export default function QuickActions({
   onExport,
+  children,
 }: QuickActionsProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState("all");
@@ -34,7 +49,7 @@ export default function QuickActions({
   const [categoryError, setCategoryError] = useState("");
 
   const buttonBase =
-    "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md px-4 py-2 text-[14px] font-semibold transition-all duration-200";
+    "inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-[13px] font-semibold transition-all duration-200";
 
   useEffect(() => {
     async function loadCategories() {
@@ -78,46 +93,81 @@ export default function QuickActions({
   }, [showExport]);
 
   return (
-    <section className="rounded-xl border border-[#E5EAF3] bg-white px-6 py-5 shadow-sm">
-      <h2 className="mb-4 flex items-center gap-2 text-[20px] font-bold text-[#172B4D]">
-        <Zap size={21} className="text-[#A83D00]" />
-        Aksi Cepat Pengelolaan
-      </h2>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          href="/admin/dashboard/produk?action=tambah"
-          className={`${buttonBase} bg-[#A83D00] text-white hover:bg-[#8F3400]`}
-        >
-          <PlusCircle size={19} />
-          Tambah Produk Baru
-        </Link>
-
-        <Link
-          href="/admin/dashboard/kategori?action=tambah"
-          className={`${buttonBase} bg-[#A83D00] text-white hover:bg-[#8F3400]`}
-        >
-          <FolderPlus size={19} />
-          Tambah Kategori
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => setShowExport(true)}
-          className={`${buttonBase} bg-[#A83D00] text-white hover:bg-[#8F3400]`}
-        >
-          <Download size={19} />
-          Export Data Katalog
-        </button>
-
-        <Link
-          href="/admin/dashboard/pengaturan"
-          className={`${buttonBase} bg-[#A83D00] text-white hover:bg-[#8F3400]`}
-        >
-          <PhoneCall size={18} />
-          Ubah Konfigurasi WhatsApp
-        </Link>
+    <section className="h-full rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-4">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-[#0F2B5C]">
+          <Zap size={20} className="text-[#2563EB]" />
+          Aksi Cepat Kelola Manajemen Data
+        </h2>
+        <p className="mt-1 text-xs leading-5 text-[#64748B]">Arahkan kursor anda untuk melihat keterangan aksi</p>
       </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+<ActionTooltip text="Tambahkan produk ke katalog dengan mengisi data produk baru.">
+  <Link
+    href="/admin/dashboard/produk?action=tambah"
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-orange-600 text-white hover:bg-orange-700`}
+  >
+    <PlusCircle size={19} />
+    <span>Tambah Produk Baru</span>
+  </Link>
+</ActionTooltip>
+
+<ActionTooltip text="Buat kategori baru untuk mengelompokkan produk katalog.">
+  <Link
+    href="/admin/dashboard/kategori?action=tambah"
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-blue-600 text-white hover:bg-blue-700`}
+  >
+    <FolderPlus size={19} />
+    <span>Tambah Kategori</span>
+  </Link>
+</ActionTooltip>
+
+<ActionTooltip text="Tambahkan produk baru dari file .xlsx, .xls, atau .csv berdasarkan SKU. SKU yang sudah terdaftar akan dilewati.">
+  <button
+    type="button"
+    onClick={() => document.getElementById("import-produk-baru")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-emerald-600 text-white hover:bg-emerald-700`}
+  >
+    <FileSpreadsheet size={19} />
+    <span>Import Produk Baru</span>
+  </button>
+</ActionTooltip>
+
+<ActionTooltip text="Perbarui data produk dari file berdasarkan SKU. Nama dan SKU tidak diubah; SKU yang tidak ditemukan dilewati.">
+  <button
+    type="button"
+    onClick={() => document.getElementById("import-update-data")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-indigo-600 text-white hover:bg-indigo-700`}
+  >
+    <FileSpreadsheet size={19} />
+    <span>Import Update Data</span>
+  </button>
+</ActionTooltip>
+
+<ActionTooltip text="Unduh data katalog berdasarkan kategori dalam format CSV, Excel, atau PDF.">
+  <button
+    type="button"
+    onClick={() => setShowExport(true)}
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-teal-600 text-white hover:bg-teal-700`}
+  >
+    <Download size={19} />
+    <span>Export Data Katalog</span>
+  </button>
+</ActionTooltip>
+
+<ActionTooltip text="Ubah nomor dan konfigurasi WhatsApp untuk komunikasi B2B.">
+  <Link
+    href="/admin/dashboard/pengaturan"
+    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-green-600 text-white hover:bg-green-700`}
+  >
+    <PhoneCall size={18} />
+    <span>Pengaturan WhatsApp</span>
+  </Link>
+</ActionTooltip>
+      </div>
+
+      {children}
 
       {showExport && (
         <div
@@ -129,7 +179,7 @@ export default function QuickActions({
             if (event.target === event.currentTarget) setShowExport(false);
           }}
         >
-          <div className="w-full max-w-lg rounded-xl border border-[#E5EAF3] bg-white p-5 shadow-2xl sm:p-6">
+          <div className="w-full max-w-lg rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-2xl sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold text-[#172B4D]">
