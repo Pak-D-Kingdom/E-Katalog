@@ -1174,21 +1174,17 @@ export async function POST(request: Request) {
           }
         }
 
-        if (
-          importMode !== "update" &&
+        // SKU adalah identitas utama; jika produk sudah ada di kategori lain,
+        // kategori dan subkategori lamanya dipertahankan agar tidak berpindah.
+        const keepExistingCategory =
           matchingBySku?.kategori_id != null &&
-          matchingBySku.kategori_id !== targetCategory.id
-        ) {
-          gagal.push({
-            sheet: actualSheetName,
-            baris: barisExcel,
-            nama: namaProduk,
-            pesan: `Kode SKU "${skuExcel}" terdaftar pada kategori lain.`,
-          });
-          continue;
-        }
+          matchingBySku.kategori_id !== targetCategory.id;
+        const rowCategoryId = keepExistingCategory
+          ? matchingBySku!.kategori_id!
+          : targetCategory.id;
 
         if (!matchingBySku && matchingByName.length > 1) {
+          processedImportRows.add(importRowKey);
           gagal.push({
             sheet: actualSheetName,
             baris: barisExcel,
@@ -1222,9 +1218,11 @@ export async function POST(request: Request) {
             }
 
             let targetSubcategoryId: number | null = null;
-            if (hasSubcategoryColumn && subcategoryName) {
+            const applySubcategory =
+              hasSubcategoryColumn && !keepExistingCategory;
+            if (applySubcategory && subcategoryName) {
               targetSubcategoryId = await getSubcategoryId(
-                targetCategory.id,
+                rowCategoryId,
                 subcategoryName
               );
             }
@@ -1243,8 +1241,8 @@ export async function POST(request: Request) {
               }
 
               const categoryChanged =
-                current.kategori_id !== targetCategory.id;
-              const nextSubcategoryId = hasSubcategoryColumn
+                current.kategori_id !== rowCategoryId;
+              const nextSubcategoryId = applySubcategory
                 ? targetSubcategoryId
                 : categoryChanged
                   ? null
@@ -1337,7 +1335,7 @@ export async function POST(request: Request) {
                 data: {
                   ...(priceChanged ? nextPrice : {}),
                   ...(categoryChanged
-                    ? { kategori_id: targetCategory.id }
+                    ? { kategori_id: rowCategoryId }
                     : {}),
                   ...(subcategoryChanged
                     ? { subkategori_id: nextSubcategoryId }
