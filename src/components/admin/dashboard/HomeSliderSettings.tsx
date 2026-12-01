@@ -87,6 +87,10 @@ export default function HomeSliderSettings() {
           <p className="mt-1 text-xs text-[#64748B]">
             Unggah foto, atur urutan tampil, lalu simpan perubahan. Maksimal 10 foto.
           </p>
+          <p className="mt-1 text-xs text-[#64748B]">
+            Gunakan gambar 1600×700 px (16:7) agar tampil utuh tanpa terpotong.
+            Sisakan ±15% area bawah untuk gelombang dekoratif.
+          </p>
         </div>
 
         <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#DCE4F0] px-4 py-2 text-sm font-semibold text-[#172B4D] transition hover:bg-[#F8FAFD]">
@@ -111,7 +115,7 @@ export default function HomeSliderSettings() {
               key={`${slide.foto_url}-${index}`}
               className="overflow-hidden rounded-lg border border-[#E5EAF3] bg-[#F8FAFD]"
             >
-              <div className="aspect-video bg-slate-200">
+              <div className="aspect-[16/7] bg-slate-200">
                 <img
                   src={slide.foto_url}
                   alt={`Pratinjau slide ${index + 1}`}

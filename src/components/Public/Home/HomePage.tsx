@@ -156,7 +156,8 @@ function HomeHeroSlider({
       role="region"
       aria-label={`Sorotan katalog ${instanceName}`}
       aria-roledescription="carousel"
-      className="relative mx-auto w-full max-w-[1600px] overflow-hidden bg-[var(--palette-page)] aspect-video"
+      className="relative mx-auto aspect-[16/7] w-full max-w-[1600px] overflow-hidden bg-[var(--palette-page)]"
+      style={{ width: "min(100%, calc((100svh - 80px) * 16 / 7))" }}
     >
       <div
         onTransitionEnd={handleTransitionEnd}
