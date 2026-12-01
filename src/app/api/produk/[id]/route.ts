@@ -6,6 +6,7 @@ import {
   hasPriceAmountChanged,
   hasPriceChanged,
 } from "@/lib/pricing";
+import { prefixForCategory, rewriteSkuPrefix } from "@/lib/sku";
 import { produkSchema, zodErrorMessage } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +67,7 @@ export async function PUT(
     // Memastikan kategori utama tersedia
     const kategori = await prisma.kategori.findUnique({
       where: { id: kategori_id },
-      select: { id: true },
+      select: { id: true, nama_kategori: true },
     });
 
     if (!kategori) {
@@ -117,10 +118,29 @@ export async function PUT(
       const jenisHargaBerubah =
         existing.jenis_harga !== data.jenis_harga;
 
+      // Pindah kategori: prefix SKU ikut kategori baru, kecuali user
+      // mengetik SKU baru sendiri.
+      let nextKodeProduk = data.kode_produk;
+      if (kategoriBerubah && data.kode_produk === existing.kode_produk) {
+        const others = await transaction.produk.findMany({
+          where: { id: { not: id } },
+          select: { kode_produk: true },
+        });
+        const usedSkus = new Set(
+          others.map((item) => item.kode_produk.trim().toLowerCase())
+        );
+        nextKodeProduk = rewriteSkuPrefix(
+          existing.kode_produk,
+          prefixForCategory(kategori.nama_kategori),
+          usedSkus
+        );
+      }
+
       const updated = await transaction.produk.update({
         where: { id },
         data: {
           ...data,
+          kode_produk: nextKodeProduk,
           kategori_id,
           subkategori_id: subkategori_id ?? null,
           foto_url: data.foto_url ?? null,
