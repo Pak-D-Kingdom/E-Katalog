@@ -412,9 +412,7 @@ export default function PublicCatalog({
             <img
               src={settings?.logo_url || "/beli-indonesia-logo.jpeg"}
               alt="Beli Indonesia"
-              className={page === "home"
-                ? "h-12 w-[160px] max-w-[44vw] object-contain sm:w-[200px]"
-                : "h-12 w-[200px] max-w-[50vw] scale-150 object-contain sm:scale-100"}
+              className="h-12 w-[160px] max-w-[44vw] object-contain sm:w-[200px]"
             />
           </Link>
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:hidden">
