@@ -38,6 +38,7 @@ import {
   getProductDescription,
   slugify,
 } from "@/lib/types";
+import { prefixForCategory, rewriteSkuPrefix } from "@/lib/sku";
 
 type ProductForm = {
   kategori_id: string;
@@ -415,21 +416,31 @@ export default function ProductsPage() {
   }
 
   function changeCategory(value: string) {
-    setForm((current) => ({
-      ...current,
-      kategori_id: value,
-      subkategori_id: "",
-      ...(editing
-        ? {}
-        : {
-          kode_produk: /^(PRD|RAW|SNK|PKG|EQ|SRV|LEG)-/.test(
-            current.kode_produk
-          )
-            ? generateSku(current.nama_produk, value)
-            : current.kode_produk ||
+    setForm((current) => {
+      const category = categories.find((item) => String(item.id) === value);
+      const used = new Set(
+        knownProductCodes
+          .filter((code) => code !== current.kode_produk)
+          .map((code) => code.toLowerCase())
+      );
+
+      return {
+        ...current,
+        kategori_id: value,
+        subkategori_id: "",
+        // Prefix SKU mengikuti kategori baru, sama seperti proses simpan.
+        kode_produk: /^(PRD|RAW|SNK|PKG|EQ|SRV|LEG)-/i.test(
+          current.kode_produk
+        )
+          ? rewriteSkuPrefix(
+              current.kode_produk,
+              prefixForCategory(category?.nama_kategori),
+              used
+            )
+          : current.kode_produk ||
             generateSku(current.nama_produk, value),
-        }),
-    }));
+      };
+    });
   }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
