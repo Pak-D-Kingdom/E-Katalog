@@ -223,7 +223,7 @@ function HomeHeroSlider({
         aria-hidden="true"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-8 w-full sm:h-10 lg:h-12"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-4 w-full sm:h-5 lg:h-6"
       >
         <path
           fill="#60B7CD"
