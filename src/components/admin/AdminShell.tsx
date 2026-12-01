@@ -31,18 +31,22 @@ export default function AdminShell({
 
   const menuTitle =
     pathname === "/admin/dashboard"
-      ? "Dashboard Operasional"
-      : pathname.startsWith("/admin/dashboard/produk")
-        ? "Kelola Produk"
-        : pathname.startsWith("/admin/dashboard/kategori")
-          ? "Kelola Kategori"
-          : pathname.startsWith("/admin/dashboard/pesanan")
-            ? "Kelola Pesanan"
-            : pathname.startsWith("/admin/dashboard/pengaturan")
-              ? "Pengaturan WhatsApp"
-              : pathname.startsWith("/admin/dashboard/image-finder")
-                ? "Pencari Gambar Produk"
-                : "Dashboard Admin";
+      ? "DASHBOARD"
+      : pathname === "/admin/dashboard/riwayat-harga"
+        ? "KELOLA PRODUK | RIWAYAT PERUBAHAN"
+        : pathname.startsWith("/admin/dashboard/produk/import")
+          ? "KELOLA PRODUK | IMPORT DATA PRODUK"
+          : pathname.startsWith("/admin/dashboard/produk")
+            ? "KELOLA PRODUK (CRUD)"
+            : pathname.startsWith("/admin/dashboard/kategori")
+              ? "KELOLA KATEGORI"
+              : pathname.startsWith("/admin/dashboard/pesanan")
+                ? "KELOLA PESANAN"
+                : pathname.startsWith("/admin/dashboard/pengaturan")
+                  ? "PENGATURAN"
+                  : pathname.startsWith("/admin/dashboard/image-finder")
+                    ? "PENCARI GAMBAR PRODUK"
+                    : "DASHBOARD";
 
   async function handleLogout() {
     const confirmation = await Swal.fire({
@@ -50,8 +54,8 @@ export default function AdminShell({
       text: "Anda perlu masuk kembali untuk mengakses dashboard.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#A83D00",
-      cancelButtonColor: "#64748B",
+      confirmButtonColor: "var(--palette-admin-primary)",
+      cancelButtonColor: "var(--palette-admin-text-muted)",
       confirmButtonText: "Ya, keluar",
       cancelButtonText: "Batal",
       reverseButtons: true,
@@ -110,12 +114,12 @@ export default function AdminShell({
   }, []);
 
   return (
-    <div className="admin-area min-h-screen bg-[#F1F5F9]">
+    <div className="admin-area min-h-screen bg-admin-neutral">
       {mobileOpen && (
         <button
           type="button"
           aria-label="Tutup menu navigasi"
-          className="fixed inset-0 z-[55] bg-slate-950/40 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-[55] bg-admin-primary/40 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -140,12 +144,12 @@ export default function AdminShell({
           desktopCollapsed ? "lg:ml-[76px]" : "lg:ml-[230px]"
         }`}
       >
-        <header className="relative sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#DCE7FA] bg-white/95 px-4 backdrop-blur sm:px-6 lg:h-16">
+        <header className="relative sticky top-0 z-40 flex h-14 items-center justify-between border-b border-admin-border bg-admin-surface/95 px-4 backdrop-blur sm:px-6 lg:h-16">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Buka menu navigasi"
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E1E8F5] text-[#172B4D] hover:bg-[#F2F5FC] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-admin-border text-admin-text hover:bg-admin-neutral lg:hidden"
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={20} />
@@ -155,7 +159,7 @@ export default function AdminShell({
               type="button"
               aria-label={desktopCollapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
               title={desktopCollapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
-              className="hidden h-10 w-10 items-center justify-center rounded-lg border border-[#E1E8F5] text-[#172B4D] transition hover:bg-[#F2F5FC] lg:flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-lg border border-admin-border text-admin-text transition hover:bg-admin-neutral lg:flex"
               onClick={() => setDesktopCollapsed((current) => !current)}
             >
               {desktopCollapsed ? (
@@ -166,24 +170,24 @@ export default function AdminShell({
             </button>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#172B4D] sm:text-base">
+              <p className="truncate text-sm font-bold text-admin-text sm:text-base">
                 {menuTitle}
               </p>
-              <p className="hidden text-[10px] text-[#64748B] sm:block">
+              <p className="hidden text-[10px] text-admin-text-muted sm:block">
                 {instanceName} B2B
               </p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#CBD5E1] text-xs font-bold text-[#334155]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-admin-neutral text-xs font-bold text-admin-primary">
               PD
             </div>
             <div className="hidden min-w-0 sm:block">
-              <p className="truncate text-[11px] font-bold text-[#172B4D]">
+              <p className="truncate text-[11px] font-bold text-admin-text">
                 Pak D Group
               </p>
-              <p className="truncate text-[10px] text-[#64748B]">
+              <p className="truncate text-[10px] text-admin-text-muted">
                 Head of Procurement
               </p>
             </div>
@@ -192,7 +196,7 @@ export default function AdminShell({
               aria-label={isLoggingOut ? "Keluar..." : "Keluar"}
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E1E8F5] px-2.5 text-xs font-semibold text-[#A83D00] transition hover:bg-[#FFF4ED] disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-admin-border px-2.5 text-xs font-semibold text-admin-tertiary transition hover:bg-admin-tertiary-soft disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
             >
               <LogOut size={14} />
               <span className="hidden sm:inline">

@@ -152,10 +152,10 @@ export default function CategoryCard({
   }
 
   return (
-    <article className="group rounded-xl border border-[#E5EAF3] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#D3DDF0] hover:shadow-md">
+    <article className="group rounded-xl border border-admin-border bg-admin-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-admin-border hover:shadow-md">
       {/* Icon and Actions */}
       <div className="flex items-start justify-between">
-        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[#EAF0FC] text-[#A83D00]">
+        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-admin-primary-soft text-admin-tertiary">
           {category.ikon_url ? (
             <img
               src={category.ikon_url}
@@ -172,7 +172,7 @@ export default function CategoryCard({
             type="button"
             onClick={() => onEdit(category)}
             aria-label={`Edit ${category.nama_kategori}`}
-            className="rounded-lg border border-[#E5EAF3] p-2 text-[#64748B] transition hover:border-[#A83D00] hover:bg-[#FFF4ED] hover:text-[#A83D00]"
+            className="rounded-lg border border-admin-border p-2 text-admin-text-muted transition hover:border-admin-tertiary hover:bg-admin-tertiary-soft hover:text-admin-tertiary"
           >
             <Pencil size={15} />
           </button>
@@ -182,7 +182,7 @@ export default function CategoryCard({
             onClick={() => onDelete(category.id)}
             disabled={deleting}
             aria-label={`Hapus ${category.nama_kategori}`}
-            className="rounded-lg border border-[#E5EAF3] p-2 text-[#64748B] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-admin-border p-2 text-admin-text-muted transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Trash2 size={15} />
           </button>
@@ -191,22 +191,22 @@ export default function CategoryCard({
 
       {/* Category Information */}
       <div className="mt-5">
-        <h3 className="truncate text-sm font-bold text-[#172B4D]">
+        <h3 className="truncate text-sm font-bold text-admin-text">
           {category.nama_kategori}
         </h3>
 
-        <p className="mt-1 truncate text-xs text-[#94A3B8]">
+        <p className="mt-1 truncate text-xs text-admin-text-muted">
           {category.slug}
         </p>
       </div>
 
       {/* Footer */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#EEF1F6] pt-3">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+      <div className="mt-4 flex items-center justify-between border-t border-admin-border-soft pt-3">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-admin-text-muted">
           Kategori katalog
         </span>
 
-        <span className="rounded-md bg-[#EAF0FC] px-2 py-1 text-[10px] font-bold text-[#42577E]">
+        <span className="rounded-md bg-admin-primary-soft px-2 py-1 text-[10px] font-bold text-admin-primary">
           Terdaftar
         </span>
       </div>
@@ -215,13 +215,13 @@ export default function CategoryCard({
       <button
         type="button"
         onClick={toggleSubcategories}
-        className="mt-4 flex w-full items-center justify-between rounded-lg border border-[#E5EAF3] bg-[#F8FAFD] px-3 py-2.5 text-sm font-semibold text-[#42577E] transition hover:border-[#C9D7EC] hover:bg-[#EAF0FC]"
+        className="mt-4 flex w-full items-center justify-between rounded-lg border border-admin-border bg-admin-neutral-muted px-3 py-2.5 text-sm font-semibold text-admin-primary transition hover:border-admin-border hover:bg-admin-primary-soft"
       >
         <span className="flex items-center gap-2">
           <Tags size={15} />
           Subkategori
           {expanded && (
-            <span className="rounded-full bg-[#DCE7F8] px-2 py-0.5 text-[10px]">
+            <span className="rounded-full bg-admin-primary-soft px-2 py-0.5 text-[10px]">
               {subcategories.length}
             </span>
           )}
@@ -237,7 +237,7 @@ export default function CategoryCard({
       {expanded && (
         <div className="mt-3 space-y-3">
           {loadingSubcategories ? (
-            <p className="py-3 text-center text-xs text-slate-400">
+            <p className="py-3 text-center text-xs text-admin-text-muted">
               Memuat subkategori...
             </p>
           ) : (
@@ -247,14 +247,14 @@ export default function CategoryCard({
                   {subcategories.map((subcategory) => (
                     <div
                       key={subcategory.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#EEF1F6] bg-white p-3"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-admin-border-soft bg-admin-surface p-3"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-[#172B4D]">
+                        <p className="truncate text-xs font-semibold text-admin-text">
                           {subcategory.nama_subkategori}
                         </p>
 
-                        <p className="mt-1 text-[10px] text-slate-400">
+                        <p className="mt-1 text-[10px] text-admin-text-muted">
                           {subcategory._count?.produk ?? 0} produk
                         </p>
                       </div>
@@ -264,7 +264,7 @@ export default function CategoryCard({
                           type="button"
                           onClick={() => startEditSubcategory(subcategory)}
                           aria-label={`Edit ${subcategory.nama_subkategori}`}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-orange-50 hover:text-[#A83D00]"
+                          className="rounded-md p-1.5 text-admin-text-muted hover:bg-admin-tertiary-soft hover:text-admin-tertiary"
                         >
                           <Pencil size={13} />
                         </button>
@@ -273,7 +273,7 @@ export default function CategoryCard({
                           type="button"
                           onClick={() => removeSubcategory(subcategory)}
                           aria-label={`Hapus ${subcategory.nama_subkategori}`}
-                          className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-md p-1.5 text-admin-text-muted hover:bg-red-50 hover:text-red-600"
                         >
                           <Trash2 size={13} />
                         </button>
@@ -282,7 +282,7 @@ export default function CategoryCard({
                   ))}
                 </div>
               ) : (
-                <p className="rounded-lg bg-slate-50 py-4 text-center text-xs text-slate-400">
+                <p className="rounded-lg bg-admin-neutral-muted py-4 text-center text-xs text-admin-text-muted">
                   Belum ada subkategori.
                 </p>
               )}
@@ -301,7 +301,7 @@ export default function CategoryCard({
           <button
             type="button"
             onClick={startAddSubcategory}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#D5DFEF] px-3 py-2.5 text-xs font-semibold text-[#A83D00] transition hover:border-[#A83D00] hover:bg-[#FFF4ED]"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-admin-border px-3 py-2.5 text-xs font-semibold text-admin-tertiary transition hover:border-admin-tertiary hover:bg-admin-tertiary-soft"
           >
             <Plus size={15} />
             Tambah subkategori
@@ -312,21 +312,21 @@ export default function CategoryCard({
       {/* Subcategory Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-admin-primary/50 p-3 sm:p-6"
           onMouseDown={(event) =>
             event.target === event.currentTarget && !saving && setModalOpen(false)
           }
         >
-          <section className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl sm:p-6">
+          <section className="w-full max-w-md rounded-2xl bg-admin-surface p-5 shadow-xl sm:p-6">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-black text-[#172B4D]">
+                <h2 className="text-lg font-black text-admin-text">
                   {editingSubcategory
                     ? "Edit subkategori"
                     : "Tambah subkategori"}
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-admin-text-muted">
                   Kategori: {category.nama_kategori}
                 </p>
               </div>
@@ -336,7 +336,7 @@ export default function CategoryCard({
                 onClick={() => setModalOpen(false)}
                 disabled={saving}
                 aria-label="Tutup"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-2 text-admin-text-muted hover:bg-admin-neutral"
               >
                 <X size={18} />
               </button>
@@ -380,7 +380,7 @@ export default function CategoryCard({
                   }
                 />
 
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 text-[10px] text-admin-text-muted">
                   Slug otomatis dibuat dari nama, tetapi masih dapat diubah.
                 </p>
               </div>
@@ -399,7 +399,7 @@ export default function CategoryCard({
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="rounded-lg border border-[#DCE4F0] bg-white px-4 py-2.5 text-sm font-bold text-[#172B4D] transition hover:bg-[#EEF3FF]"
+                  className="rounded-lg border border-admin-border bg-admin-surface px-4 py-2.5 text-sm font-bold text-admin-text transition hover:bg-admin-primary-soft"
                 >
                   Batal
                 </button>
@@ -407,7 +407,7 @@ export default function CategoryCard({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-[#A83D00] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#873100] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-admin-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving
                     ? "Menyimpan..."

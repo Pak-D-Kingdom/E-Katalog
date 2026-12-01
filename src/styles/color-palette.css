@@ -1,4 +1,34 @@
 ﻿:root {
+  --palette-admin-primary: #0f2b5c;
+  --palette-admin-primary-rgb: 15 43 92;
+  --palette-admin-primary-hover: #0b2148;
+  --palette-admin-primary-soft: #e5edff;
+  --palette-admin-primary-soft-rgb: 229 237 255;
+  --palette-admin-secondary: #60b7cd;
+  --palette-admin-secondary-rgb: 96 183 205;
+  --palette-admin-secondary-hover: #479bb1;
+  --palette-admin-secondary-soft: #e5f4f7;
+  --palette-admin-secondary-soft-rgb: 229 244 247;
+  --palette-admin-tertiary: #2563eb;
+  --palette-admin-tertiary-rgb: 37 99 235;
+  --palette-admin-tertiary-hover: #1d4ed8;
+  --palette-admin-tertiary-soft: #dbeafe;
+  --palette-admin-tertiary-soft-rgb: 219 234 254;
+  --palette-admin-neutral: #f1f5f9;
+  --palette-admin-neutral-rgb: 241 245 249;
+  --palette-admin-neutral-muted: #f8fafc;
+  --palette-admin-neutral-muted-rgb: 248 250 252;
+  --palette-admin-surface: #ffffff;
+  --palette-admin-surface-rgb: 255 255 255;
+  --palette-admin-border: #dce4f0;
+  --palette-admin-border-soft: #eaf0f8;
+  --palette-admin-text: #172b4d;
+  --palette-admin-text-muted: #64748b;
+  --palette-admin-success: #21804a;
+  --palette-admin-success-hover: #17633a;
+  --palette-admin-whatsapp: #25d366;
+  --palette-admin-whatsapp-hover: #1fa855;
+
   --palette-primary: #2563eb;
   --palette-primary-dark: #0f2b5c;
   --palette-primary-hover: #0b2148;
