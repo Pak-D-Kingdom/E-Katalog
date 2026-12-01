@@ -474,7 +474,6 @@ function KatalogPage({
       <div id="daftar-produk" className="mb-3 mt-4 scroll-mt-24 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2"><h2 className="text-base font-black text-slate-900">Daftar Produk &amp; Jasa</h2><span className="rounded bg-[var(--palette-blue-lighter)] px-2 py-1 text-[10px] font-semibold text-slate-600">{loading ? "Memuat..." : `${visible.length} Item Ditemukan`}</span></div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <span className="inline-flex items-start gap-1 text-[11px] leading-4 text-slate-600"><BadgeCheck size={12} className="mt-0.5 shrink-0 text-[var(--palette-primary)]" />Harga resmi tertera belum termasuk PPN faktur B2B</span>
           <button
             type="button"
             onClick={() => {
@@ -483,9 +482,9 @@ function KatalogPage({
               setPdfModalOpen(true);
             }}
             disabled={loading || generatingPdf || !canDownloadPricelist}
-            className="inline-flex items-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[var(--palette-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2.5 rounded-xl bg-[#DC2626] px-6 py-3.5 text-sm font-black text-white shadow-lg shadow-[#DC2626]/40 ring-2 ring-[#DC2626]/20 transition hover:-translate-y-0.5 hover:bg-[#B91C1C] hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#DC2626]/40 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
           >
-            <Download size={14} />
+            <Download size={20} />
             {generatingPdf ? "Membuat PDF..." : "Download Pricelist PDF"}
           </button>
         </div>
