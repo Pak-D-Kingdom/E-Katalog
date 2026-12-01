@@ -219,21 +219,6 @@ function HomeHeroSlider({
           />
         ))}
       </div>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-4 w-full sm:h-5 lg:h-6"
-      >
-        <path
-          fill="#60B7CD"
-          d="M0 36C155 100 284 106 454 76c177-31 283-63 454-48 200 18 347 75 532 5v100H0Z"
-        />
-        <path
-          fill="#F1F5F9"
-          d="M0 76c165-52 289-37 451-10 174 29 312 30 486-1 178-32 331-66 503-8v80H0Z"
-        />
-      </svg>
     </div>
   );
 }
