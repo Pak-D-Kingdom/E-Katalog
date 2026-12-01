@@ -80,16 +80,16 @@ export default function HomeSliderSettings() {
   }
 
   return (
-    <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
-      <div className="mb-5 flex flex-col gap-4 border-b border-[#EAF0F8] pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="rounded-xl border border-admin-border bg-admin-surface p-5 sm:p-6">
+      <div className="mb-5 flex flex-col gap-4 border-b border-admin-border-soft pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold text-[#172B4D]">Slider Halaman Utama</h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <h2 className="text-base font-bold text-admin-text">Slider Halaman Utama</h2>
+          <p className="mt-1 text-xs text-admin-text-muted">
             Unggah foto, atur urutan tampil, lalu simpan perubahan. Maksimal 10 foto.
           </p>
         </div>
 
-        <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#DCE4F0] px-4 py-2 text-sm font-semibold text-[#172B4D] transition hover:bg-[#F8FAFD]">
+        <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-admin-border px-4 py-2 text-sm font-semibold text-admin-text transition hover:bg-admin-neutral-muted">
           <ImagePlus size={17} />
           {uploading ? "Mengunggah..." : "Tambah Foto"}
           <input
@@ -103,15 +103,15 @@ export default function HomeSliderSettings() {
       </div>
 
       {loading ? (
-        <p className="py-6 text-center text-sm text-[#64748B]">Memuat slider...</p>
+        <p className="py-6 text-center text-sm text-admin-text-muted">Memuat slider...</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {slides.map((slide, index) => (
             <article
               key={`${slide.foto_url}-${index}`}
-              className="overflow-hidden rounded-lg border border-[#E5EAF3] bg-[#F8FAFD]"
+              className="overflow-hidden rounded-lg border border-admin-border bg-admin-neutral-muted"
             >
-              <div className="aspect-video bg-slate-200">
+              <div className="aspect-video bg-admin-border-soft">
                 <img
                   src={slide.foto_url}
                   alt={`Pratinjau slide ${index + 1}`}
@@ -119,7 +119,7 @@ export default function HomeSliderSettings() {
                 />
               </div>
               <div className="flex items-center justify-between gap-2 p-3">
-                <span className="text-xs font-semibold text-[#172B4D]">
+                <span className="text-xs font-semibold text-admin-text">
                   Slide {index + 1}
                 </span>
                 <div className="flex gap-1">
@@ -128,7 +128,7 @@ export default function HomeSliderSettings() {
                     onClick={() => moveSlide(index, -1)}
                     disabled={index === 0 || saving || uploading}
                     aria-label={`Pindahkan slide ${index + 1} ke atas`}
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE4F0] text-[#172B4D] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border text-admin-text hover:bg-admin-surface disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowUp size={15} />
                   </button>
@@ -137,7 +137,7 @@ export default function HomeSliderSettings() {
                     onClick={() => moveSlide(index, 1)}
                     disabled={index === slides.length - 1 || saving || uploading}
                     aria-label={`Pindahkan slide ${index + 1} ke bawah`}
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-[#DCE4F0] text-[#172B4D] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-admin-border text-admin-text hover:bg-admin-surface disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowDown size={15} />
                   </button>
@@ -163,12 +163,12 @@ export default function HomeSliderSettings() {
       {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
       {message && <p role="status" className="mt-4 text-sm text-green-700">{message}</p>}
 
-      <div className="mt-5 flex justify-end border-t border-[#EAF0F8] pt-5">
+      <div className="mt-5 flex justify-end border-t border-admin-border-soft pt-5">
         <button
           type="button"
           onClick={saveSlides}
           disabled={loading || saving || uploading || slides.length === 0}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#A83D00] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#873100] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-admin-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Save size={17} />
           {saving ? "Menyimpan..." : "Simpan Slider"}

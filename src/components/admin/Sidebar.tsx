@@ -76,14 +76,14 @@ export default function Sidebar({
     }, []);
 
     return (
-        <aside ref={sidebarRef} className="flex h-screen w-full flex-col overflow-y-auto border-r border-[#DCE7FA] bg-[#F1F5F9] lg:overflow-y-hidden">
+        <aside ref={sidebarRef} className="flex h-screen w-full flex-col overflow-y-auto border-r border-admin-border bg-admin-neutral lg:overflow-y-hidden">
 
             {/* Logo */}
-            <div className="relative flex h-[110px] items-center justify-center border-b border-[#DCE7FA]">
+            <div className="relative flex h-[110px] items-center justify-center border-b border-admin-border">
                 <button
                     type="button"
                     aria-label="Tutup menu navigasi"
-                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg text-[#64748B] hover:bg-white lg:hidden"
+                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg text-admin-text-muted hover:bg-admin-surface lg:hidden"
                     onClick={onCloseMobile}
                 >
                     <X size={19} />
@@ -110,7 +110,7 @@ export default function Sidebar({
             <nav className={`flex-1 px-3 py-6 ${collapsed ? "lg:px-2" : ""}`}>
 
                 {!collapsed && (
-                    <p className="mb-3 px-2 text-[9px] font-bold tracking-wider text-[#64748B]">
+                    <p className="mb-3 px-2 text-[9px] font-bold tracking-wider text-admin-text-muted">
                         MANAJEMEN INVENTARIS
                     </p>
                 )}
@@ -120,9 +120,11 @@ export default function Sidebar({
                         const Icon = item.icon;
 
                         const active =
-                            item.href === "/admin/dashboard"
-                                ? pathname === item.href
-                                : pathname.startsWith(item.href);
+                            pathname === item.href ||
+                            (item.href === "/admin/dashboard/produk" &&
+                                pathname === "/admin/dashboard/riwayat-harga") ||
+                            (item.href !== "/admin/dashboard" &&
+                                pathname.startsWith(item.href));
 
                         return (
                             <Link
@@ -134,8 +136,8 @@ export default function Sidebar({
                                     ? "lg:justify-center lg:px-0"
                                     : "gap-3 px-3"
                                     } ${active
-                                        ? "bg-[#0F2B5C] text-white"
-                                        : "text-[#334155] hover:bg-white"
+                                        ? "bg-admin-primary text-white"
+                                        : "text-admin-primary hover:bg-admin-surface"
                                     }`}
                             >
                                 <Icon size={17} />
@@ -146,7 +148,7 @@ export default function Sidebar({
                 </div>
 
                 {!collapsed && (
-                    <p className="mb-3 mt-8 px-2 text-[9px] font-bold tracking-wider text-[#64748B]">
+                    <p className="mb-3 mt-8 px-2 text-[9px] font-bold tracking-wider text-admin-text-muted">
                         CUSTOMER VIEW
                     </p>
                 )}
@@ -155,7 +157,7 @@ export default function Sidebar({
                     href="/"
                     title={collapsed ? "Kunjungi Portal Publik" : undefined}
                     onClick={onNavigate}
-                    className={`flex h-9 items-center rounded-md text-[12px] font-semibold text-[#334155] transition hover:bg-white ${collapsed
+                    className={`flex h-9 items-center rounded-md text-[12px] font-semibold text-admin-primary transition hover:bg-admin-surface ${collapsed
                         ? "lg:justify-center lg:px-0"
                         : "gap-3 px-3"
                         }`}

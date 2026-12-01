@@ -111,17 +111,17 @@ export default function InventoryPortfolio() {
   }, []);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:p-6">
       {/* Heading */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[20px] font-bold text-[#172B4D]">
-          <ChartNoAxesCombined size={21} className="text-[#2563EB]" />
+        <h2 className="flex items-center gap-2 text-[20px] font-bold text-admin-text">
+          <ChartNoAxesCombined size={21} className="text-admin-tertiary" />
           Ringkasan Portfolio & Distribusi Inventaris
         </h2>
 
-        <p className="text-[13px] font-medium text-[#596780]">
+        <p className="text-[13px] font-medium text-admin-text-muted">
           Total Produk Aktif:{" "}
-          <span className="font-semibold text-[#172B4D]">
+          <span className="font-semibold text-admin-text">
             {loading ? "Memuat..." : totalProdukAktif}
           </span>
         </p>
@@ -129,7 +129,7 @@ export default function InventoryPortfolio() {
 
       {/* Loading */}
       {loading && (
-        <div className="rounded-xl border border-[#E5EAF3] bg-[#F8FAFC] p-6 text-center text-sm text-[#596780]">
+        <div className="rounded-xl border border-admin-border bg-admin-neutral-muted p-6 text-center text-sm text-admin-text-muted">
           Memuat data portfolio inventaris...
         </div>
       )}
@@ -145,7 +145,7 @@ export default function InventoryPortfolio() {
       {!loading &&
         !error &&
         portfolioData.length === 0 && (
-          <div className="rounded-xl border border-[#E5EAF3] bg-[#F8FAFC] p-6 text-center text-sm text-[#596780]">
+          <div className="rounded-xl border border-admin-border bg-admin-neutral-muted p-6 text-center text-sm text-admin-text-muted">
             Belum ada data kategori inventaris.
           </div>
         )}
@@ -161,18 +161,18 @@ export default function InventoryPortfolio() {
             return (
               <div
                 key={item.id}
-                className="flex min-h-[250px] flex-col rounded-xl border border-[#E5EDFF] bg-[#F5F8FF] p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="flex min-h-[250px] flex-col rounded-xl border border-admin-primary-soft bg-admin-neutral-muted p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
                 {/* Category and percentage */}
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold tracking-wide text-[#596780]">
+                  <span className="text-[11px] font-bold tracking-wide text-admin-text-muted">
                     DISTRIBUSI KATEGORI
                   </span>
 
                   <span
                     className={`text-[14px] font-bold ${item.percentage >= 30
-                        ? "text-[#A83D00]"
-                        : "text-[#596780]"
+                        ? "text-admin-tertiary"
+                        : "text-admin-text-muted"
                       }`}
                   >
                     {item.percentage}%
@@ -181,14 +181,14 @@ export default function InventoryPortfolio() {
 
                 {/* Title and icon */}
                 <div className="mb-3 flex min-h-[48px] items-center justify-between gap-2">
-                  <h3 className="text-[20px] font-semibold leading-tight text-[#172B4D]">
+                  <h3 className="text-[20px] font-semibold leading-tight text-admin-text">
                     {item.nama_kategori}
                   </h3>
 
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.percentage >= 30
-                        ? "bg-[#F9EDE6] text-[#A83D00]"
-                        : "bg-[#E8F0FF] text-[#596780]"
+                        ? "bg-admin-tertiary-soft text-admin-tertiary"
+                        : "bg-admin-primary-soft text-admin-text-muted"
                       }`}
                   >
                     <Icon size={19} />
@@ -196,9 +196,9 @@ export default function InventoryPortfolio() {
                 </div>
 
                 {/* Progress bar */}
-                <div className="mb-5 h-[9px] w-full overflow-hidden rounded-full bg-[#E5EEFF]">
+                <div className="mb-5 h-[9px] w-full overflow-hidden rounded-full bg-admin-primary-soft">
                   <div
-                    className="h-full rounded-full bg-[#A83D00] transition-all duration-500"
+                    className="h-full rounded-full bg-admin-primary transition-all duration-500"
                     style={{
                       width: `${Math.min(
                         100,
@@ -209,31 +209,31 @@ export default function InventoryPortfolio() {
                 </div>
 
                 {/* Information */}
-                <div className="mt-auto grid grid-cols-2 gap-3 rounded-md bg-[#EEF3FF] px-3 py-3">
+                <div className="mt-auto grid grid-cols-2 gap-3 rounded-md bg-admin-primary-soft px-3 py-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-[#596780]">
+                    <p className="text-[11px] font-medium text-admin-text-muted">
                       Produk Aktif
                     </p>
 
-                    <p className="text-[16px] font-bold leading-tight text-[#172B4D]">
+                    <p className="text-[16px] font-bold leading-tight text-admin-text">
                       {item.jumlahProduk}
                     </p>
 
-                    <p className="text-[13px] font-medium text-[#172B4D]">
+                    <p className="text-[13px] font-medium text-admin-text">
                       Produk
                     </p>
                   </div>
 
                   <div className="min-w-0 text-right">
-                    <p className="text-[11px] font-medium text-[#596780]">
+                    <p className="text-[11px] font-medium text-admin-text-muted">
                       Dari Total Katalog
                     </p>
 
-                    <p className="break-words text-[16px] font-bold leading-tight text-[#A83D00]">
+                    <p className="break-words text-[16px] font-bold leading-tight text-admin-tertiary">
                       {item.jumlahProduk} / {totalProdukAktif}
                     </p>
 
-                    <p className="text-[11px] text-[#596780]">
+                    <p className="text-[11px] text-admin-text-muted">
                       Produk aktif
                     </p>
                   </div>

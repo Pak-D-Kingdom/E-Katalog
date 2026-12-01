@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, History, Search } from "lucide-react";
+import { History, Search } from "lucide-react";
 import { api, rupiah } from "@/lib/types";
+import Pagination from "@/components/admin/Pagination";
 import ProductManagementNav from "@/components/admin/ProductManagementNav";
+import ResetSearchButton from "@/components/admin/ResetSearchButton";
 
 type PriceValue = string | number | null;
 type PriceSnapshot = {
@@ -56,18 +58,6 @@ type ChangeFilter =
   | "harga";
 
 type ChangeField = Exclude<ChangeFilter, "all">;
-const ALL_CHANGE_LABELS = [
-  "Kategori Sebelum",
-  "Kategori Baru",
-  "Subkategori Sebelum",
-  "Subkategori Baru",
-  "Satuan Sebelum",
-  "Satuan Baru",
-  "Deskripsi Sebelum",
-  "Deskripsi Baru",
-  "Harga Sebelumnya",
-  "Harga Baru",
-];
 
 function formatPrice(snapshot: PriceSnapshot) {
   if (snapshot.jenis_harga === "rentang") {
@@ -140,63 +130,58 @@ function getChangeValues(
   }
 }
 
-function getAllChangeValues(entry: ProductHistoryEntry) {
-  return [
-    {
-      label: "Kategori Sebelum",
-      value: entry.kategori_berubah ? entry.kategori_lama || "—" : "—",
-    },
-    {
-      label: "Kategori Baru",
-      value: entry.kategori_berubah ? entry.kategori_baru || "—" : "—",
-    },
-    {
-      label: "Subkategori Sebelum",
-      value: entry.subkategori_berubah ? entry.subkategori_lama || "—" : "—",
-    },
-    {
-      label: "Subkategori Baru",
-      value: entry.subkategori_berubah ? entry.subkategori_baru || "—" : "—",
-    },
-    {
-      label: "Satuan Sebelum",
-      value: entry.satuan_berubah ? entry.satuan_lama || "—" : "—",
-    },
-    {
-      label: "Satuan Baru",
-      value: entry.satuan_berubah ? entry.satuan_baru || "—" : "—",
-    },
-    {
-      label: "Deskripsi Sebelum",
-      value: entry.deskripsi_berubah ? entry.deskripsi_lama || "—" : "—",
-    },
-    {
-      label: "Deskripsi Baru",
-      value: entry.deskripsi_berubah ? entry.deskripsi_baru || "—" : "—",
-    },
-    {
-      label: "Harga Sebelumnya",
-      value: entry.harga_berubah || entry.jenis_harga_berubah
-        ? formatPrice({
-            jenis_harga: entry.jenis_harga_lama,
-            harga: entry.harga_lama,
-            harga_min: entry.harga_min_lama,
-            harga_max: entry.harga_max_lama,
-          })
-        : "—",
-    },
-    {
-      label: "Harga Baru",
-      value: entry.harga_berubah || entry.jenis_harga_berubah
-        ? formatPrice({
-            jenis_harga: entry.jenis_harga_baru,
-            harga: entry.harga_baru,
-            harga_min: entry.harga_min_baru,
-            harga_max: entry.harga_max_baru,
-          })
-        : "—",
-    },
-  ];
+function getAllChanges(
+  entry: ProductHistoryEntry
+): { label: string; before: string; after: string }[] {
+  const changes: { label: string; before: string; after: string }[] = [];
+
+  if (entry.kategori_berubah) {
+    changes.push({
+      label: "Kategori",
+      before: entry.kategori_lama || "—",
+      after: entry.kategori_baru || "—",
+    });
+  }
+  if (entry.subkategori_berubah) {
+    changes.push({
+      label: "Subkategori",
+      before: entry.subkategori_lama || "—",
+      after: entry.subkategori_baru || "—",
+    });
+  }
+  if (entry.satuan_berubah) {
+    changes.push({
+      label: "Satuan",
+      before: entry.satuan_lama || "—",
+      after: entry.satuan_baru || "—",
+    });
+  }
+  if (entry.deskripsi_berubah) {
+    changes.push({
+      label: "Deskripsi",
+      before: entry.deskripsi_lama || "—",
+      after: entry.deskripsi_baru || "—",
+    });
+  }
+  if (entry.harga_berubah || entry.jenis_harga_berubah) {
+    changes.push({
+      label: "Harga",
+      before: formatPrice({
+        jenis_harga: entry.jenis_harga_lama,
+        harga: entry.harga_lama,
+        harga_min: entry.harga_min_lama,
+        harga_max: entry.harga_max_lama,
+      }),
+      after: formatPrice({
+        jenis_harga: entry.jenis_harga_baru,
+        harga: entry.harga_baru,
+        harga_min: entry.harga_min_baru,
+        harga_max: entry.harga_max_baru,
+      }),
+    });
+  }
+
+  return changes;
 }
 
 export default function ProductHistoryPage() {
@@ -254,27 +239,21 @@ export default function ProductHistoryPage() {
   const showAllChanges = filter === "all";
 
   return (
-    <div className="min-h-screen space-y-5 bg-[#F2F5FC] p-4 sm:p-6 lg:p-7">
+    <div className="min-h-screen space-y-5 bg-admin-neutral p-4 sm:p-6 lg:p-7">
       <ProductManagementNav active="history" />
-      <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+      <section className="rounded-xl border border-admin-border bg-admin-surface p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-[#A83D00]">
-              <History size={18} />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                Data Produk
-              </span>
-            </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#172B4D]">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-admin-text">
               Riwayat Perubahan Produk
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-admin-text-muted">
               Catatan perubahan kategori, subkategori, satuan, deskripsi, dan harga produk.
             </p>
           </div>
 
           <div className="flex w-full flex-col gap-2 sm:max-w-xl sm:flex-row">
-            <label className="flex min-w-0 items-center rounded-lg border border-[#DCE4F0] bg-[#F8FAFD] px-3 sm:w-48">
+            <label className="flex min-w-0 items-center rounded-lg border border-admin-border bg-admin-neutral-muted px-3 sm:w-48">
               <span className="sr-only">Filter perubahan produk</span>
               <select
                 value={filter}
@@ -282,7 +261,7 @@ export default function ProductHistoryPage() {
                   setFilter(event.target.value as ChangeFilter);
                   setPage(1);
                 }}
-                className="w-full bg-transparent py-2.5 text-xs text-[#172B4D] outline-none"
+                className="w-full bg-transparent py-2.5 text-xs text-admin-text outline-none"
               >
                 <option value="all">Semua perubahan</option>
                 <option value="kategori">Perubahan kategori</option>
@@ -293,34 +272,46 @@ export default function ProductHistoryPage() {
               </select>
             </label>
             <form onSubmit={search} className="flex min-w-0 flex-1 gap-2">
-              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#DCE4F0] bg-[#F8FAFD] px-3">
-                <Search size={16} className="shrink-0 text-[#64748B]" />
+              <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-admin-border bg-admin-neutral-muted px-3">
+                <Search size={16} className="shrink-0 text-admin-text-muted" />
                 <input
                   type="search"
                   maxLength={191}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Cari nama produk atau SKU"
-                  className="min-w-0 flex-1 bg-transparent py-2.5 text-xs text-[#172B4D] outline-none placeholder:text-[#94A3B8]"
+                  className="min-w-0 flex-1 bg-transparent py-2.5 text-xs text-admin-text outline-none placeholder:text-admin-text-muted"
                 />
               </label>
               <button
                 type="submit"
-                className="rounded-lg bg-[#A83D00] px-4 text-xs font-bold text-white transition hover:bg-[#873100]"
+                className="rounded-lg bg-admin-primary px-4 text-xs font-bold text-white transition hover:bg-admin-primary-hover"
               >
                 Cari
               </button>
+              <ResetSearchButton
+                onReset={() => {
+                  setQuery("");
+                  setSubmittedQuery("");
+                  setFilter("all");
+                  setPage(1);
+                }}
+                disabled={
+                  loading ||
+                  (!query.trim() && !submittedQuery && filter === "all")
+                }
+              />
             </form>
           </div>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-[#E5EAF3] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAF0F8] px-5 py-4">
-          <h2 className="text-sm font-bold text-[#172B4D]">
+      <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-border-soft px-5 py-4">
+          <h2 className="text-sm font-bold text-admin-text">
             Perubahan Terbaru
           </h2>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-admin-text-muted">
             {pagination.total} perubahan tercatat
           </p>
         </div>
@@ -328,80 +319,100 @@ export default function ProductHistoryPage() {
         {error ? (
           <p role="alert" className="p-6 text-sm text-red-600">{error}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto p-4 sm:p-5">
             <table
-              className={`w-full text-left ${
-                showAllChanges ? "min-w-[1700px]" : "min-w-[620px]"
+              className={`w-full table-fixed text-left ${
+                showAllChanges ? "min-w-[980px]" : "min-w-[680px]"
               }`}
             >
-              <thead className="bg-[#F8FAFD] text-[10px] font-bold uppercase tracking-wide text-[#64748B]">
+              <thead className="bg-admin-neutral-muted text-[10px] font-bold uppercase tracking-wide text-admin-text-muted">
                 <tr>
                   {showAllChanges && (
-                    <th className="px-5 py-3">Waktu</th>
+                    <th className="w-44 px-4 py-3">Waktu</th>
                   )}
-                  <th className="px-5 py-3">Produk</th>
-                  <th className="px-5 py-3">SKU</th>
-                  {showAllChanges
-                    ? ALL_CHANGE_LABELS.map((label) => (
-                        <th key={label} className="px-5 py-3">
-                          {label}
-                        </th>
-                      ))
-                    : getChangeLabels(filter).map((label) => (
-                        <th key={label} className="px-5 py-3">
-                          {label}
-                        </th>
-                      ))}
+                  <th className="w-56 px-4 py-3">Produk</th>
+                  <th className="w-36 px-4 py-3">SKU</th>
+                  {showAllChanges ? (
+                    <th className="px-4 py-3">Rincian Perubahan</th>
+                  ) : (
+                    getChangeLabels(filter).map((label) => (
+                      <th key={label} className="px-5 py-3">
+                        {label}
+                      </th>
+                    ))
+                  )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF1F7]">
-                {entries.map((entry) => (
-                  <tr key={entry.id} className="text-xs text-[#172B4D]">
-                    {showAllChanges && (
-                      <td className="whitespace-nowrap px-5 py-4 text-[#64748B]">
-                        {formatDate(entry.diubah_pada)}
+              <tbody className="divide-y divide-admin-border-soft">
+                {entries.map((entry) => {
+                  const changes = showAllChanges ? getAllChanges(entry) : [];
+
+                  return (
+                    <tr
+                      key={entry.id}
+                      className="align-top text-xs text-admin-text transition hover:bg-admin-neutral-muted"
+                    >
+                      {showAllChanges && (
+                        <td className="whitespace-nowrap px-4 py-4 text-admin-text-muted">
+                          {formatDate(entry.diubah_pada)}
+                        </td>
+                      )}
+                      <td className="break-words px-4 py-4">
+                        <p className="font-semibold">{entry.nama_produk}</p>
                       </td>
-                    )}
-                    <td className="px-5 py-4">
-                      <p className="font-semibold">{entry.nama_produk}</p>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-[#64748B]">
-                      {entry.kode_produk}
-                    </td>
-                    {showAllChanges
-                      ? getAllChangeValues(entry).map(({ label, value }) => (
+                      <td className="break-all px-4 py-4 text-admin-text-muted">
+                        {entry.kode_produk}
+                      </td>
+                      {showAllChanges ? (
+                        <td className="space-y-2 px-4 py-4">
+                          {changes.length > 0 ? (
+                            changes.map((change) => (
+                              <div
+                                key={change.label}
+                                className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-3"
+                              >
+                                <span className="w-fit rounded bg-admin-neutral px-2 py-1 text-[10px] font-semibold text-admin-text-muted">
+                                  {change.label}
+                                </span>
+                                <p className="min-w-0 break-words whitespace-pre-wrap leading-5 text-admin-text-muted">
+                                  <span>{change.before}</span>
+                                  <span className="mx-2 text-admin-text-muted">→</span>
+                                  <span className="font-semibold text-admin-text">
+                                    {change.after}
+                                  </span>
+                                </p>
+                              </div>
+                            ))
+                          ) : (
+                            <span className="text-admin-text-muted">
+                              Detail perubahan tidak tersedia.
+                            </span>
+                          )}
+                        </td>
+                      ) : (
+                        getChangeValues(entry, filter).map((value, index) => (
                           <td
-                            key={label}
-                            className={`px-5 py-4 text-[#64748B] ${
-                              label.startsWith("Deskripsi")
-                                ? "max-w-[360px] break-words whitespace-pre-wrap"
+                            key={index}
+                            className={`px-5 py-4 text-admin-text-muted ${
+                              filter === "deskripsi"
+                                ? "break-words whitespace-pre-wrap"
                                 : "whitespace-nowrap"
                             }`}
                           >
                             {value}
                           </td>
                         ))
-                      : getChangeValues(entry, filter).map((value, index) => (
-                          <td
-                            key={index}
-                            className={`px-5 py-4 text-[#64748B] ${
-                              filter === "deskripsi"
-                                ? "max-w-[360px] break-words whitespace-pre-wrap"
-                                : "whitespace-nowrap"
-                            }`}
-                          >
-                            {value}
-                          </td>
-                        ))}
-                  </tr>
-                ))}
+                      )}
+                    </tr>
+                  );
+                })}
                 {!loading && entries.length === 0 && (
                   <tr>
                     <td
-                      colSpan={showAllChanges ? 13 : 4}
+                      colSpan={4}
                       className="px-5 py-12 text-center"
                     >
-                      <p className="text-sm font-semibold text-[#172B4D]">
+                      <p className="text-sm font-semibold text-admin-text">
                         {submittedQuery
                           ? "Tidak ada perubahan produk yang cocok."
                           : filter === "all"
@@ -409,7 +420,7 @@ export default function ProductHistoryPage() {
                             : "Belum ada perubahan yang cocok dengan filter ini."}
                       </p>
                       {!submittedQuery && filter === "all" && (
-                        <p className="mt-1 text-xs text-[#64748B]">
+                        <p className="mt-1 text-xs text-admin-text-muted">
                           Perubahan produk mulai dicatat setelah fitur ini aktif.
                         </p>
                       )}
@@ -419,8 +430,8 @@ export default function ProductHistoryPage() {
                 {loading && (
                   <tr>
                     <td
-                      colSpan={showAllChanges ? 13 : 4}
-                      className="px-5 py-12 text-center text-sm text-[#64748B]"
+                      colSpan={4}
+                      className="px-5 py-12 text-center text-sm text-admin-text-muted"
                     >
                       Memuat riwayat produk...
                     </td>
@@ -431,31 +442,16 @@ export default function ProductHistoryPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAF0F8] px-5 py-4">
-          <p className="text-xs text-[#64748B]">
-            Halaman {pagination.page} dari {pagination.totalPages}
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={loading || page <= 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="flex h-9 items-center gap-1 rounded-lg border border-[#DCE4F0] px-3 text-xs font-semibold text-[#172B4D] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ChevronLeft size={15} />
-              Sebelumnya
-            </button>
-            <button
-              type="button"
-              disabled={loading || page >= pagination.totalPages}
-              onClick={() => setPage((current) => current + 1)}
-              className="flex h-9 items-center gap-1 rounded-lg border border-[#DCE4F0] px-3 text-xs font-semibold text-[#172B4D] disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Berikutnya
-              <ChevronRight size={15} />
-            </button>
-          </div>
-        </div>
+        <Pagination
+          currentPage={page}
+          pageSize={pagination.pageSize}
+          totalItems={pagination.total}
+          itemsOnPage={entries.length}
+          itemLabel="perubahan tercatat"
+          isLoading={loading}
+          onPageChange={setPage}
+          className="border-t border-admin-border-soft px-5 py-4"
+        />
       </section>
     </div>
   );

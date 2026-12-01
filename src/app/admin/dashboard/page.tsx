@@ -22,28 +22,28 @@ import DashboardBottom from "@/components/admin/dashboard/DashboardBottom";
 
 function WelcomePanel() {
   return (
-    <section className="flex flex-col justify-between gap-5 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-7">
+    <section className="flex flex-col justify-between gap-5 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:flex-row sm:items-center sm:p-7">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E8F0FF] text-[#2563EB]">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-admin-primary-soft text-admin-tertiary">
           <ChartNoAxesCombined size={21} />
         </div>
 
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F2B5C] sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-admin-primary sm:text-2xl">
               Pusat Kendali Pengadaan & Pengambilan Keputusan
             </h1>
-            <span className="rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[10px] font-bold text-[#2563EB]">DASHBOARD ADMIN</span>
+            <span className="rounded-full bg-admin-tertiary-soft px-2.5 py-1 text-[10px] font-bold text-admin-tertiary">DASHBOARD ADMIN</span>
           </div>
 
-          <p className="mt-1 max-w-2xl text-sm leading-5 text-[#596780]">
+          <p className="mt-1 max-w-2xl text-sm leading-5 text-admin-text-muted">
             Monitoring ketersediaan SKU komersial, pipeline konversi
             WhatsApp, dan aktivasi beranda publik.
           </p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
-        <span className="rounded-lg bg-[#EEF3FF] px-3 py-2 text-xs font-semibold text-[#172B4D]">E-Katalog MBG</span>
+        <span className="rounded-lg bg-admin-primary-soft px-3 py-2 text-xs font-semibold text-admin-text">E-Katalog MBG</span>
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Sistem Aktif</span>
       </div>
     </section>
@@ -84,9 +84,9 @@ function Statistics() {
       suffix: "SKU Aktif",
       description: "Data produk dari database",
       icon: ClipboardCheck,
-      color: "text-[#2563EB]",
-      background: "bg-[#DBEAFE]",
-      footer: "bg-[#EEF3FF]",
+      color: "text-admin-tertiary",
+      background: "bg-admin-tertiary-soft",
+      footer: "bg-admin-primary-soft",
     },
     {
       title: "STRUKTUR KATALOG",
@@ -94,9 +94,9 @@ function Statistics() {
       suffix: "Kategori Utama",
       description: `Mencakup ${data.totalSubkategori} subkategori terdaftar`,
       icon: Boxes,
-      color: "text-[#172B4D]",
-      background: "bg-[#E8F0FF]",
-      footer: "bg-[#F0F4FC]",
+      color: "text-admin-text",
+      background: "bg-admin-primary-soft",
+      footer: "bg-admin-neutral-muted",
     },
     {
       title: "INQUIRY WHATSAPP B2B",
@@ -104,9 +104,9 @@ function Statistics() {
       suffix: "Permintaan",
       description: "Total permintaan penawaran tercatat",
       icon: MessageSquare,
-      color: "text-[#2563EB]",
-      background: "bg-[#DBEAFE]",
-      footer: "bg-[#EEF3FF]",
+      color: "text-admin-tertiary",
+      background: "bg-admin-tertiary-soft",
+      footer: "bg-admin-primary-soft",
     },
     {
       title: "PRODUK PALING BANYAK DIBELI",
@@ -116,9 +116,9 @@ function Statistics() {
         data.produkPalingBanyakDibeli?.namaProduk ??
         "Belum ada data pembelian",
       icon: Star,
-      color: "text-[#2563EB]",
-      background: "bg-[#E8F0FF]",
-      footer: "bg-[#F0F4FC]",
+      color: "text-admin-tertiary",
+      background: "bg-admin-primary-soft",
+      footer: "bg-admin-neutral-muted",
     },
   ];
 
@@ -130,10 +130,10 @@ function Statistics() {
         return (
           <div
             key={item.title}
-            className="relative overflow-hidden rounded-xl border border-[#E8ECF4] bg-white p-4"
+            className="relative overflow-hidden rounded-xl border border-admin-border bg-admin-surface p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[9px] font-bold tracking-wide text-[#64748B]">
+              <p className="text-[9px] font-bold tracking-wide text-admin-text-muted">
                 {item.title}
               </p>
 
@@ -143,11 +143,11 @@ function Statistics() {
             </div>
 
             <div className="mt-3 flex items-baseline gap-1">
-              <h2 className="text-3xl font-extrabold tracking-tight text-[#172B4D]">
+              <h2 className="text-3xl font-extrabold tracking-tight text-admin-text">
                 {item.value}
               </h2>
 
-              <span className="text-[10px] text-[#64748B]">
+              <span className="text-[10px] text-admin-text-muted">
                 {item.suffix}
               </span>
             </div>
@@ -155,7 +155,7 @@ function Statistics() {
             <div
               className={`absolute bottom-0 left-0 right-0 min-h-12 px-4 py-2 ${item.footer}`}
             >
-              <p className="flex items-center gap-1 text-[10px] font-semibold text-[#2563EB]">
+              <p className="flex items-center gap-1 text-[10px] font-semibold text-admin-tertiary">
                 <ArrowUpRight size={12} />
                 {item.description}
               </p>
@@ -251,17 +251,17 @@ function ProductImportCard({
   }
 
   return (
-    <section id={`aksi-import-${mode}`} className="scroll-mt-28 flex flex-col gap-5 rounded-xl border border-[#E8ECF4] bg-white p-5 sm:flex-row sm:items-start sm:justify-between">
+    <section id={`aksi-import-${mode}`} className="scroll-mt-28 flex flex-col gap-5 rounded-xl border border-admin-border bg-admin-surface p-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8F0FF] text-[#172B4D]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-admin-primary-soft text-admin-text">
           <FileSpreadsheet size={21} />
         </div>
 
         <div>
-          <h2 className="text-base font-bold text-[#172B4D]">
+          <h2 className="text-base font-bold text-admin-text">
             {title}
           </h2>
-          <p className="mt-2 text-[11px] text-[#64748B]">
+          <p className="mt-2 text-[11px] text-admin-text-muted">
             Format .xlsx, .xls, atau .csv. Header kolom deskripsi harus
             “Deskripsi” atau “Description”.
           </p>
@@ -269,7 +269,7 @@ function ProductImportCard({
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F2B5C] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0b2148]">
+        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-admin-primary px-5 text-sm font-bold text-white shadow-sm transition hover:bg-admin-primary-hover">
           <FileSpreadsheet size={17} />
           Pilih File Excel
 
@@ -290,7 +290,7 @@ function ProductImportCard({
         {file && (
           <>
             <div className="flex max-w-full items-center justify-end gap-2">
-              <p className="max-w-[220px] break-all text-right text-xs font-medium text-[#172B4D]">
+              <p className="max-w-[220px] break-all text-right text-xs font-medium text-admin-text">
                 File dipilih: {file.name}
               </p>
 
@@ -312,8 +312,8 @@ function ProductImportCard({
               disabled={loading}
               className={`flex h-10 items-center justify-center rounded-lg px-5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                 mode === "baru"
-                  ? "bg-[#172B4D] text-white hover:bg-[#263F66]"
-                  : "border border-[#172B4D] bg-white text-[#172B4D] hover:bg-[#F8FAFD]"
+                  ? "bg-admin-primary text-white hover:bg-admin-primary-hover"
+                  : "border border-admin-primary bg-admin-surface text-admin-text hover:bg-admin-neutral-muted"
               }`}
             >
               {loading
@@ -328,7 +328,7 @@ function ProductImportCard({
         )}
 
         {!file && !result && (
-          <p className="text-[10px] text-[#94A3B8]">
+          <p className="text-[10px] text-admin-text-muted">
             Pilih file .xlsx, .xls, atau .csv
           </p>
         )}
@@ -340,7 +340,7 @@ function ProductImportCard({
         )}
 
         {result && (
-          <div className="w-full rounded-lg border border-[#E8ECF4] bg-[#F8FAFD] p-3 text-xs sm:min-w-64">
+          <div className="w-full rounded-lg border border-admin-border bg-admin-neutral-muted p-3 text-xs sm:min-w-64">
             <p className="font-bold text-green-700">
               {result.jenis === "rekap_subkategori"
                 ? "Import rekap selesai!"
@@ -348,45 +348,45 @@ function ProductImportCard({
                   ? "Update data selesai!"
                   : "Import produk baru selesai!"}
             </p>
-            <p className="mt-1 text-[#172B4D]">
+            <p className="mt-1 text-admin-text">
               Berhasil: {result.berhasil} {result.jenis === "rekap_subkategori" ? "rekap" : "produk"}
             </p>
             {result.jenis === "produk" && (
               <>
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Produk baru: {result.produkBaru ?? 0}
                 </p>
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Harga berubah: {result.hargaBerubah ?? 0}
                 </p>
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Satuan berubah: {result.satuanBerubah ?? 0}
                 </p>
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Deskripsi berubah: {result.deskripsiBerubah ?? 0}
                 </p>
                 {result.mode === "update" && (
-                  <p className="font-semibold text-[#172B4D]">
+                  <p className="font-semibold text-admin-text">
                     Data diperbarui: {result.dataBerubah ?? 0}
                   </p>
                 )}
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Deskripsi terbaca: {result.deskripsiTerbaca ?? 0}
                 </p>
-                <p className="text-[#172B4D]">
+                <p className="text-admin-text">
                   Baris tanpa deskripsi: {result.deskripsiKosong ?? 0}
                 </p>
               </>
             )}
             {result.dilewati ? (
-              <p className="text-[#64748B]">Diabaikan: {result.dilewati} baris total</p>
+              <p className="text-admin-text-muted">Diabaikan: {result.dilewati} baris total</p>
             ) : null}
             <p className="text-red-600">
               Gagal: {result.gagal} {result.jenis === "rekap_subkategori" ? "rekap" : "produk"}
             </p>
 
             {result.detailGagal.length > 0 && (
-              <div className="mt-2 max-h-32 space-y-1 overflow-y-auto border-t border-[#E8ECF4] pt-2">
+              <div className="mt-2 max-h-32 space-y-1 overflow-y-auto border-t border-admin-border pt-2">
                 {result.detailGagal.map((item, index) => (
                   <p key={index} className="text-red-600">
                     {item.sheet
@@ -446,7 +446,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-[1680px] space-y-5 bg-[#F1F5F9] p-4 sm:p-6 lg:p-8">
+    <div className="mx-auto min-h-screen max-w-[1680px] space-y-5 bg-admin-neutral p-4 sm:p-6 lg:p-8">
       <WelcomePanel />
 
       <Statistics />

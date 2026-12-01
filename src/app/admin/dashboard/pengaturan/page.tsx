@@ -96,8 +96,8 @@ export default function SettingsPage() {
         : "Template yang digunakan untuk pesan WhatsApp akan diperbarui.",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#A83D00",
-      cancelButtonColor: "#64748B",
+      confirmButtonColor: "var(--palette-admin-primary)",
+      cancelButtonColor: "var(--palette-admin-text-muted)",
       confirmButtonText: section === "instansi" ? "Ya, simpan informasi" : "Ya, simpan template",
       cancelButtonText: "Batal",
       reverseButtons: true,
@@ -159,7 +159,7 @@ export default function SettingsPage() {
         title: "Berhasil disimpan",
         text: successMessage,
         icon: "success",
-        confirmButtonColor: "#A83D00",
+        confirmButtonColor: "var(--palette-admin-primary)",
       });
     } catch (e) {
       setError((e as Error).message);
@@ -206,27 +206,27 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F2F5FC] p-4 sm:p-6 lg:p-7">
+    <div className="min-h-screen space-y-6 bg-admin-neutral p-4 sm:p-6 lg:p-7">
 
       {/* HEADER */}
-      <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+      <section className="rounded-xl border border-admin-border bg-admin-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F9EDE6] text-[#A83D00]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-admin-tertiary-soft text-admin-tertiary">
             <Settings size={23} />
           </div>
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-[#172B4D] sm:text-2xl">
+              <h1 className="text-xl font-bold text-admin-text sm:text-2xl">
                 Pengaturan Katalog
               </h1>
 
-              <span className="rounded-full bg-[#E5EDFF] px-3 py-1 text-[10px] font-bold text-[#42577E]">
+              <span className="rounded-full bg-admin-primary-soft px-3 py-1 text-[10px] font-bold text-admin-primary">
                 KONFIGURASI
               </span>
             </div>
 
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p className="mt-1 text-sm text-admin-text-muted">
               Kelola slider beranda, informasi instansi, dan format pesan
               WhatsApp untuk kebutuhan pemesanan katalog B2B.
             </p>
@@ -239,17 +239,17 @@ export default function SettingsPage() {
 
         {/* INFORMASI INSTANSI */}
         <form onSubmit={(e) => submit(e, "instansi")}>
-        <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
-          <div className="mb-6 flex items-center gap-3 border-b border-[#EAF0F8] pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E8F0FF] text-[#172B4D]">
+        <section className="rounded-xl border border-admin-border bg-admin-surface p-5 sm:p-6">
+          <div className="mb-6 flex items-center gap-3 border-b border-admin-border-soft pb-4">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-admin-primary-soft text-admin-text">
               <Building2 size={20} />
             </div>
 
             <div>
-              <h2 className="text-base font-bold text-[#172B4D]">
+              <h2 className="text-base font-bold text-admin-text">
                 Informasi Instansi
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-admin-text-muted">
                 Informasi utama yang ditampilkan pada katalog.
               </p>
             </div>
@@ -258,11 +258,11 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Logo Instansi
               </label>
-              <div className="flex flex-col gap-4 rounded-lg border border-[#DCE4F0] bg-[#F8FAFD] p-4 sm:flex-row sm:items-center">
-                <div className="flex h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5EAF3] bg-white p-3">
+              <div className="flex flex-col gap-4 rounded-lg border border-admin-border bg-admin-neutral-muted p-4 sm:flex-row sm:items-center">
+                <div className="flex h-24 w-40 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-admin-border bg-admin-surface p-3">
                   {form.logo_url ? (
                     <img
                       src={form.logo_url}
@@ -270,11 +270,11 @@ export default function SettingsPage() {
                       className="max-h-full max-w-full object-contain"
                     />
                   ) : (
-                    <span className="text-xs text-[#94A3B8]">Belum ada logo</span>
+                    <span className="text-xs text-admin-text-muted">Belum ada logo</span>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#DCE4F0] bg-white px-4 py-2 text-sm font-semibold text-[#172B4D] transition hover:bg-[#F8FAFD]">
+                  <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-admin-border bg-admin-surface px-4 py-2 text-sm font-semibold text-admin-text transition hover:bg-admin-neutral-muted">
                     <ImagePlus size={17} />
                     {uploadingLogo ? "Mengunggah..." : "Pilih Logo"}
                     <input
@@ -290,7 +290,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={removeLogo}
                       disabled={uploadingLogo || savingSection !== null}
-                      className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-admin-surface px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <Trash2 size={16} />
                       Hapus Logo
@@ -298,19 +298,19 @@ export default function SettingsPage() {
                   )}
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-[#94A3B8]">
+              <p className="mt-2 text-[11px] text-admin-text-muted">
                 Format JPG, PNG, WebP, atau AVIF, maksimal 5 MB. Simpan informasi instansi untuk menerapkan logo.
               </p>
             </div>
 
             {/* NAMA INSTANSI */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Nama Instansi
               </label>
 
-              <div className="flex items-center rounded-lg border border-[#DCE4F0] bg-white px-3 transition focus-within:border-[#A83D00] focus-within:ring-2 focus-within:ring-[#A83D00]/10">
-                <Building2 size={17} className="shrink-0 text-[#94A3B8]" />
+              <div className="flex items-center rounded-lg border border-admin-border bg-admin-surface px-3 transition focus-within:border-admin-tertiary focus-within:ring-2 focus-within:ring-admin-tertiary/10">
+                <Building2 size={17} className="shrink-0 text-admin-text-muted" />
 
                 <input
                   required
@@ -323,19 +323,19 @@ export default function SettingsPage() {
                     })
                   }
                   placeholder="Masukkan nama instansi"
-                  className="w-full bg-transparent px-3 py-3 text-sm text-[#172B4D] outline-none placeholder:text-[#A0AEC0]"
+                  className="w-full bg-transparent px-3 py-3 text-sm text-admin-text outline-none placeholder:text-admin-text-muted"
                 />
               </div>
             </div>
 
             {/* NOMOR WHATSAPP */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Nomor WhatsApp Tujuan
               </label>
 
-              <div className="flex items-center rounded-lg border border-[#DCE4F0] bg-white px-3 transition focus-within:border-[#A83D00] focus-within:ring-2 focus-within:ring-[#A83D00]/10">
-                <Phone size={17} className="shrink-0 text-[#94A3B8]" />
+              <div className="flex items-center rounded-lg border border-admin-border bg-admin-surface px-3 transition focus-within:border-admin-tertiary focus-within:ring-2 focus-within:ring-admin-tertiary/10">
+                <Phone size={17} className="shrink-0 text-admin-text-muted" />
 
                 <input
                   required
@@ -348,26 +348,26 @@ export default function SettingsPage() {
                     })
                   }
                   placeholder="6281234567890"
-                  className="w-full bg-transparent px-3 py-3 text-sm text-[#172B4D] outline-none placeholder:text-[#A0AEC0]"
+                  className="w-full bg-transparent px-3 py-3 text-sm text-admin-text outline-none placeholder:text-admin-text-muted"
                 />
               </div>
 
-              <p className="mt-2 text-[11px] text-[#94A3B8]">
+              <p className="mt-2 text-[11px] text-admin-text-muted">
                 Gunakan kode negara, misalnya 62 untuk Indonesia.
               </p>
             </div>
 
             {/* ALAMAT */}
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Alamat Instansi
-                <span className="ml-1 font-normal text-[#94A3B8]">
+                <span className="ml-1 font-normal text-admin-text-muted">
                   (Opsional)
                 </span>
               </label>
 
-              <div className="flex items-start rounded-lg border border-[#DCE4F0] bg-white px-3 transition focus-within:border-[#A83D00] focus-within:ring-2 focus-within:ring-[#A83D00]/10">
-                <MapPin size={17} className="mt-3 shrink-0 text-[#94A3B8]" />
+              <div className="flex items-start rounded-lg border border-admin-border bg-admin-surface px-3 transition focus-within:border-admin-tertiary focus-within:ring-2 focus-within:ring-admin-tertiary/10">
+                <MapPin size={17} className="mt-3 shrink-0 text-admin-text-muted" />
 
                 <textarea
                   rows={3}
@@ -379,19 +379,19 @@ export default function SettingsPage() {
                     })
                   }
                   placeholder="Masukkan alamat lengkap instansi"
-                  className="w-full resize-y bg-transparent px-3 py-3 text-sm text-[#172B4D] outline-none placeholder:text-[#A0AEC0]"
+                  className="w-full resize-y bg-transparent px-3 py-3 text-sm text-admin-text outline-none placeholder:text-admin-text-muted"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Email Footer
-                <span className="ml-1 font-normal text-[#94A3B8]">(Opsional)</span>
+                <span className="ml-1 font-normal text-admin-text-muted">(Opsional)</span>
               </label>
 
-              <div className="flex items-center rounded-lg border border-[#DCE4F0] bg-white px-3 transition focus-within:border-[#A83D00] focus-within:ring-2 focus-within:ring-[#A83D00]/10">
-                <Mail size={17} className="shrink-0 text-[#94A3B8]" />
+              <div className="flex items-center rounded-lg border border-admin-border bg-admin-surface px-3 transition focus-within:border-admin-tertiary focus-within:ring-2 focus-within:ring-admin-tertiary/10">
+                <Mail size={17} className="shrink-0 text-admin-text-muted" />
                 <input
                   type="email"
                   maxLength={191}
@@ -403,13 +403,13 @@ export default function SettingsPage() {
                     })
                   }
                   placeholder="email@instansi.id"
-                  className="w-full bg-transparent px-3 py-3 text-sm text-[#172B4D] outline-none placeholder:text-[#A0AEC0]"
+                  className="w-full bg-transparent px-3 py-3 text-sm text-admin-text outline-none placeholder:text-admin-text-muted"
                 />
               </div>
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+              <label className="mb-2 block text-sm font-semibold text-admin-text">
                 Teks Hak Cipta Footer
               </label>
               <textarea
@@ -424,16 +424,16 @@ export default function SettingsPage() {
                   })
                 }
                 placeholder="© 2026 Nama Instansi. Hak Cipta Dilindungi Undang-Undang."
-                className="w-full resize-y rounded-lg border border-[#DCE4F0] bg-white px-3 py-3 text-sm text-[#172B4D] outline-none transition focus:border-[#A83D00] focus:ring-2 focus:ring-[#A83D00]/10 placeholder:text-[#A0AEC0]"
+                className="w-full resize-y rounded-lg border border-admin-border bg-admin-surface px-3 py-3 text-sm text-admin-text outline-none transition focus:border-admin-tertiary focus:ring-2 focus:ring-admin-tertiary/10 placeholder:text-admin-text-muted"
               />
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end border-t border-[#EAF0F8] pt-5">
+          <div className="mt-6 flex justify-end border-t border-admin-border-soft pt-5">
             <button
               type="submit"
               disabled={!settingsReady || savingSection !== null}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#A83D00] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#873100] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-admin-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save size={17} />
               {savingSection === "instansi" ? "Menyimpan..." : "Simpan Informasi Instansi"}
@@ -444,19 +444,22 @@ export default function SettingsPage() {
 
         {/* TEMPLATE WHATSAPP */}
         <form onSubmit={(e) => submit(e, "template")}>
-        <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#EAF0F8] pb-4">
+        <section
+          id="template-pesan-whatsapp"
+          className="scroll-mt-20 rounded-xl border border-admin-border bg-admin-surface p-5 sm:p-6"
+        >
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-admin-border-soft pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F9EDE6] text-[#A83D00]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-admin-tertiary-soft text-admin-tertiary">
                 <MessageCircle size={20} />
               </div>
 
               <div>
-                <h2 className="text-base font-bold text-[#172B4D]">
+                <h2 className="text-base font-bold text-admin-text">
                   Template Pesan WhatsApp
                 </h2>
 
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-admin-text-muted">
                   Atur format pesan otomatis saat pelanggan melakukan pemesanan.
                 </p>
               </div>
@@ -465,21 +468,21 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={resetTemplate}
-              className="flex items-center gap-2 rounded-md bg-[#E5EDFF] px-3 py-2 text-xs font-semibold text-[#172B4D] transition hover:bg-[#D5E2FA]"
+              className="flex items-center gap-2 rounded-md bg-admin-primary-soft px-3 py-2 text-xs font-semibold text-admin-text transition hover:bg-admin-primary-soft"
             >
               <RotateCcw size={14} />
               Reset Template
             </button>
           </div>
 
-          <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
+          <label className="mb-2 block text-sm font-semibold text-admin-text">
             Isi Template Pesan
           </label>
 
-          <div className="overflow-hidden rounded-lg border border-[#DCE4F0] transition focus-within:border-[#A83D00] focus-within:ring-2 focus-within:ring-[#A83D00]/10">
-            <div className="flex items-center gap-2 border-b border-[#EAF0F8] bg-[#F8FAFD] px-4 py-3">
-              <FileText size={16} className="text-[#64748B]" />
-              <span className="text-xs font-semibold text-[#596780]">
+          <div className="overflow-hidden rounded-lg border border-admin-border transition focus-within:border-admin-tertiary focus-within:ring-2 focus-within:ring-admin-tertiary/10">
+            <div className="flex items-center gap-2 border-b border-admin-border-soft bg-admin-neutral-muted px-4 py-3">
+              <FileText size={16} className="text-admin-text-muted" />
+              <span className="text-xs font-semibold text-admin-text-muted">
                 Format Pesan Otomatis
               </span>
             </div>
@@ -494,21 +497,21 @@ export default function SettingsPage() {
                   template_pesan: e.target.value,
                 })
               }
-              className="w-full resize-y bg-white p-4 font-mono text-sm leading-7 text-[#172B4D] outline-none"
+              className="w-full resize-y bg-admin-surface p-4 font-mono text-sm leading-7 text-admin-text outline-none"
             />
           </div>
 
           {/* VARIABLES */}
-          <div className="mt-5 rounded-lg bg-[#F2F5FC] p-4">
+          <div className="mt-5 rounded-lg bg-admin-neutral p-4">
             <div className="flex items-center gap-2">
-              <Info size={16} className="text-[#A83D00]" />
+              <Info size={16} className="text-admin-tertiary" />
 
-              <p className="text-sm font-bold text-[#172B4D]">
+              <p className="text-sm font-bold text-admin-text">
                 Variabel yang Tersedia
               </p>
             </div>
 
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-admin-text-muted">
               Gunakan variabel berikut untuk memasukkan informasi secara
               otomatis ke dalam pesan.
             </p>
@@ -517,7 +520,7 @@ export default function SettingsPage() {
               {variables.map((variable) => (
                 <code
                   key={variable}
-                  className="rounded-md border border-[#DCE4F0] bg-white px-3 py-2 text-[11px] font-semibold text-[#A83D00]"
+                  className="rounded-md border border-admin-border bg-admin-surface px-3 py-2 text-[11px] font-semibold text-admin-tertiary"
                 >
                   {variable}
                 </code>
@@ -526,16 +529,16 @@ export default function SettingsPage() {
           </div>
 
           {settingsReady && !savedForm && (
-            <p className="mt-4 text-xs text-[#64748B]">
+            <p className="mt-4 text-xs text-admin-text-muted">
               Simpan informasi instansi terlebih dahulu sebelum menyimpan template.
             </p>
           )}
 
-          <div className="mt-6 flex justify-end border-t border-[#EAF0F8] pt-5">
+          <div className="mt-6 flex justify-end border-t border-admin-border-soft pt-5">
             <button
               type="submit"
               disabled={!settingsReady || !savedForm || savingSection !== null}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#A83D00] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#873100] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-admin-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save size={17} />
               {savingSection === "template" ? "Menyimpan..." : "Simpan Template WhatsApp"}
@@ -566,18 +569,18 @@ export default function SettingsPage() {
         )}
 
         {/* INFORMASI */}
-        <div className="flex items-start gap-3 rounded-xl border border-[#DCE7FF] bg-[#EAF0FC] p-4">
+        <div className="flex items-start gap-3 rounded-xl border border-admin-primary-soft bg-admin-primary-soft p-4">
           <MessageCircle
             size={20}
-            className="mt-0.5 shrink-0 text-[#A83D00]"
+            className="mt-0.5 shrink-0 text-admin-tertiary"
           />
 
           <div>
-            <p className="text-sm font-bold text-[#172B4D]">
+            <p className="text-sm font-bold text-admin-text">
               Format Pesan Dapat Dipersonalisasi
             </p>
 
-            <p className="mt-1 text-xs leading-relaxed text-[#596780]">
+            <p className="mt-1 text-xs leading-relaxed text-admin-text-muted">
               Pesan WhatsApp dapat memuat daftar item, total harga, identitas
               pemesan, dan kode pesanan yang tercatat di sistem.
             </p>
