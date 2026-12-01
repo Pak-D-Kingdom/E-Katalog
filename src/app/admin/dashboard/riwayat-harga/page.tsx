@@ -1,9 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, ChevronLeft, ChevronRight, History, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, History, Search } from "lucide-react";
 import { api, rupiah } from "@/lib/types";
+import ProductManagementNav from "@/components/admin/ProductManagementNav";
 
 type PriceValue = string | number | null;
 type PriceSnapshot = {
@@ -255,15 +255,8 @@ export default function ProductHistoryPage() {
 
   return (
     <div className="min-h-screen space-y-5 bg-[#F2F5FC] p-4 sm:p-6 lg:p-7">
+      <ProductManagementNav active="history" />
       <section className="rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
-        <Link
-          href="/admin/dashboard"
-          className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-[#64748B] transition hover:text-[#A83D00]"
-        >
-          <ArrowLeft size={15} />
-          Kembali ke Dashboard
-        </Link>
-
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="flex items-center gap-2 text-[#A83D00]">

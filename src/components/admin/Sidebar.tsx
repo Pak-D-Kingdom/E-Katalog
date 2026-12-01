@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import {
     LayoutDashboard,
     Package,
@@ -61,12 +62,24 @@ export default function Sidebar({
     onCloseMobile,
 }: SidebarProps) {
     const pathname = usePathname();
+    const sidebarRef = useRef<HTMLElement>(null);
+
+    useEffect(() => {
+        const resetDesktopScroll = () => {
+            if (window.matchMedia("(min-width: 1024px)").matches) {
+                sidebarRef.current?.scrollTo({ top: 0 });
+            }
+        };
+        resetDesktopScroll();
+        window.addEventListener("resize", resetDesktopScroll);
+        return () => window.removeEventListener("resize", resetDesktopScroll);
+    }, []);
 
     return (
-        <aside className="flex h-full w-full flex-col overflow-y-auto border-r border-[#E5EAF3] bg-white">
+        <aside ref={sidebarRef} className="flex h-screen w-full flex-col overflow-y-auto border-r border-[#DCE7FA] bg-[#F1F5F9] lg:overflow-y-hidden">
 
             {/* Logo */}
-            <div className="relative flex h-[110px] items-center justify-center border-b border-[#E1E8F5]">
+            <div className="relative flex h-[110px] items-center justify-center border-b border-[#DCE7FA]">
                 <button
                     type="button"
                     aria-label="Tutup menu navigasi"
@@ -121,8 +134,8 @@ export default function Sidebar({
                                     ? "lg:justify-center lg:px-0"
                                     : "gap-3 px-3"
                                     } ${active
-                                        ? "bg-[#A83D00] text-white"
-                                        : "text-[#51443E] hover:bg-white/80"
+                                        ? "bg-[#0F2B5C] text-white"
+                                        : "text-[#334155] hover:bg-white"
                                     }`}
                             >
                                 <Icon size={17} />
@@ -142,7 +155,7 @@ export default function Sidebar({
                     href="/"
                     title={collapsed ? "Kunjungi Portal Publik" : undefined}
                     onClick={onNavigate}
-                    className={`flex h-9 items-center rounded-md text-[12px] font-semibold text-[#51443E] transition hover:bg-white/80 ${collapsed
+                    className={`flex h-9 items-center rounded-md text-[12px] font-semibold text-[#334155] transition hover:bg-white ${collapsed
                         ? "lg:justify-center lg:px-0"
                         : "gap-3 px-3"
                         }`}

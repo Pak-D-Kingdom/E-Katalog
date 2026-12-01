@@ -14,6 +14,7 @@ import {
     Package,
 } from "lucide-react";
 import { getProductDescription } from "@/lib/types";
+import Link from "next/link";
 
 interface Product {
     id: number;
@@ -233,10 +234,10 @@ export default function DashboardBottom() {
     const safeWhatsapp = nomorWhatsapp?.replace(/\D/g, "") ?? "";
 
     return (
-        <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+        <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
 
             {/* KATALOG PRODUK */}
-            <div className="min-w-0 rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+            <div className="min-w-0 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:p-6">
 
                 {/* HEADER KATALOG PRODUK */}
                 <div className="mb-5 flex min-w-0 flex-col gap-3">
@@ -247,7 +248,7 @@ export default function DashboardBottom() {
                         </h2>
 
                         <p className="mt-1 text-[12px] leading-relaxed text-[#596780]">
-                            Daftar produk yang tersimpan dalam database katalog
+                            Kontrol visibilitas dan informasi produk pada katalog publik
                         </p>
                     </div>
 
@@ -308,7 +309,7 @@ export default function DashboardBottom() {
 
                 {/* TABEL PRODUK */}
                 <div className="w-full overflow-x-auto rounded-md">
-                    <table className="w-full min-w-[1450px] border-collapse text-left">
+                    <table className="w-full min-w-[1050px] border-collapse text-left">
                         <thead>
                             <tr className="bg-[#EEF3FF] text-[10px] font-bold uppercase tracking-wide text-[#596780]">
                                 <th className="px-3 py-3">Foto, Produk & SKU</th>
@@ -495,7 +496,7 @@ export default function DashboardBottom() {
                                     onClick={() => setPage(item)}
                                     disabled={loading}
                                     className={`min-w-8 rounded-md px-2 py-2 text-[10px] font-bold ${currentPage === item
-                                        ? "bg-[#A83D00] text-white"
+                                        ? "bg-[#0F2B5C] text-white"
                                         : "bg-[#E5EDFF] text-[#172B4D] hover:bg-[#D5E2FA]"
                                         }`}
                                 >
@@ -530,15 +531,15 @@ export default function DashboardBottom() {
             </div>
 
             {/* AKTIVITAS PESANAN TERBARU */}
-            <div className="min-w-0 rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+            <div className="min-w-0 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                     <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#172B4D]">
                         <span className="h-3 w-3 rounded-full bg-[#22C55E]" />
-                        Aktivitas Pesanan Terbaru
+                        Log Pesanan & Konversi B2B
                     </h2>
 
-                    <span className="text-[9px] font-medium text-[#596780]">
-                        Database
+                    <span className="rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[10px] font-semibold text-[#0F2B5C]">
+                        Real-time
                     </span>
                 </div>
 
@@ -578,7 +579,7 @@ export default function DashboardBottom() {
                                 className="rounded-lg bg-[#EEF3FF] p-3"
                             >
                                 <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
-                                    <p className="text-[10px] font-bold text-[#A83D00]">
+                                    <p className="text-[10px] font-bold text-[#2563EB]">
                                         {order.kodePesanan}
                                     </p>
 
@@ -621,10 +622,14 @@ export default function DashboardBottom() {
                         ))}
                 </div>
 
+                <Link href="/admin/dashboard/pesanan" className="mt-4 flex items-center justify-between rounded-lg bg-[#DBEAFE] px-3 py-3 text-xs font-semibold text-[#0F2B5C] transition hover:bg-[#BFDBFE]">
+                    <span>Lihat semua pesanan</span><ExternalLink size={15} />
+                </Link>
+
                 {/* NOMOR CS WHATSAPP */}
                 <div className="mt-5 flex items-center justify-between gap-3 rounded-lg bg-[#E5EEFF] p-4">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#A83D00]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#2563EB]">
                             <Headset size={20} />
                         </div>
 

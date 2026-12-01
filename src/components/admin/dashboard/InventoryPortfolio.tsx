@@ -111,14 +111,11 @@ export default function InventoryPortfolio() {
   }, []);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 rounded-2xl border border-[#DCE7FA] bg-white p-5 shadow-sm sm:p-6">
       {/* Heading */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[20px] font-bold text-[#172B4D]">
-          <ChartNoAxesCombined
-            size={21}
-            className="text-[#596780]"
-          />
+          <ChartNoAxesCombined size={21} className="text-[#2563EB]" />
           Ringkasan Portfolio & Distribusi Inventaris
         </h2>
 
@@ -132,7 +129,7 @@ export default function InventoryPortfolio() {
 
       {/* Loading */}
       {loading && (
-        <div className="rounded-xl border border-[#E5EAF3] bg-white p-6 text-center text-sm text-[#596780]">
+        <div className="rounded-xl border border-[#E5EAF3] bg-[#F8FAFC] p-6 text-center text-sm text-[#596780]">
           Memuat data portfolio inventaris...
         </div>
       )}
@@ -148,7 +145,7 @@ export default function InventoryPortfolio() {
       {!loading &&
         !error &&
         portfolioData.length === 0 && (
-          <div className="rounded-xl border border-[#E5EAF3] bg-white p-6 text-center text-sm text-[#596780]">
+          <div className="rounded-xl border border-[#E5EAF3] bg-[#F8FAFC] p-6 text-center text-sm text-[#596780]">
             Belum ada data kategori inventaris.
           </div>
         )}
@@ -164,7 +161,7 @@ export default function InventoryPortfolio() {
             return (
               <div
                 key={item.id}
-                className="flex min-h-[260px] flex-col rounded-xl border border-[#E5EAF3] bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="flex min-h-[250px] flex-col rounded-xl border border-[#E5EDFF] bg-[#F5F8FF] p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
               >
                 {/* Category and percentage */}
                 <div className="mb-2 flex items-center justify-between gap-2">
