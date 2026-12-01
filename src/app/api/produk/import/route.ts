@@ -653,6 +653,7 @@ export async function POST(request: Request) {
         harga: true,
         harga_min: true,
         harga_max: true,
+        satuan: true,
         foto_url: true,
       },
     });
@@ -1196,9 +1197,25 @@ export async function POST(request: Request) {
 
         const existingProduct = matchingBySku ?? matchingByName[0];
 
+        // Deteksi duplikat lintas kategori/SKU: nama + harga + satuan sama.
+        let duplicateGlobal: (typeof existingProducts)[0] | undefined;
+        if (!existingProduct) {
+          const globalCandidates =
+            existingByNameGlobal.get(normalizeText(namaProduk)) ?? [];
+          duplicateGlobal = globalCandidates.find((c) => {
+            const samePrice =
+              c.jenis_harga === jenisHarga &&
+              String(c.harga ?? "") === String(harga ?? "") &&
+              String(c.harga_min ?? "") === String(harga_min ?? "") &&
+              String(c.harga_max ?? "") === String(harga_max ?? "");
+            return samePrice && c.satuan === satuan;
+          });
+        }
+
         if (
           (importMode === "baru" && existingProduct) ||
-          (importMode === "update" && !existingProduct)
+          (importMode === "update" && !existingProduct) ||
+          duplicateGlobal
         ) {
           processedImportRows.add(importRowKey);
           dilewati++;
@@ -1513,6 +1530,7 @@ export async function POST(request: Request) {
               harga: true,
               harga_min: true,
               harga_max: true,
+              satuan: true,
               foto_url: true,
             },
           });
@@ -1521,6 +1539,9 @@ export async function POST(request: Request) {
           matches.push(created);
           existingByProduct.set(productKey, matches);
           existingBySku.set(created.kode_produk.toLowerCase(), created);
+          const gMatches = existingByNameGlobal.get(normalizeText(created.nama_produk)) ?? [];
+          gMatches.push(created);
+          existingByNameGlobal.set(normalizeText(created.nama_produk), gMatches);
           processedImportRows.add(importRowKey);
           berhasil++;
           produkBaru++;
