@@ -124,6 +124,7 @@ export default function ProductsPage() {
   const [moving, setMoving] = useState(false);
 
   const [brokenImageIds, setBrokenImageIds] = useState<Set<number>>(new Set());
+  const [deduping, setDeduping] = useState(false);
   const [checkingImages, setCheckingImages] = useState(false);
   const [showBrokenOnly, setShowBrokenOnly] = useState(false);
   const [clearingPhotos, setClearingPhotos] = useState(false);
@@ -706,6 +707,99 @@ export default function ProductsPage() {
     }
   }
 
+  async function handleDedupe() {
+    if (deduping) return;
+    setDeduping(true);
+    setError("");
+    try {
+      const res = await api<{
+        auto: { nama: string; keep: { id: number; kode_produk: string; nama_produk: string; harga: number | null; satuan: string }; duplicates: { id: number; kode_produk: string; nama_produk: string; harga: number | null; satuan: string }[] }[];
+        confirm: { nama: string; products: { id: number; kode_produk: string; nama_produk: string; harga: number | null; satuan: string }[] }[];
+        totalAuto: number;
+        totalConfirm: number;
+      }>("/api/produk/dedupe", { method: "GET" });
+
+      if (res.auto.length === 0 && res.confirm.length === 0) {
+        await Swal.fire({
+          title: "Tidak ada duplikat",
+          text: "Tidak ditemukan produk dengan nama+harga+satuan yang sama.",
+          icon: "success",
+          confirmButtonColor: "#A83D00",
+        });
+        return;
+      }
+
+      // Auto groups: hapus otomatis.
+      if (res.auto.length > 0) {
+        const confirmAuto = await Swal.fire({
+          title: `${res.totalAuto} duplikat otomatis`,
+          text: `Ditemukan ${res.auto.length} grup produk dengan nama, harga, dan satuan identik. Hapus duplikatnya (menyisakan 1 per grup)?`,
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#A83D00",
+          cancelButtonColor: "#64748B",
+          confirmButtonText: "Ya, hapus",
+          cancelButtonText: "Lewati",
+          reverseButtons: true,
+        });
+        if (confirmAuto.isConfirmed) {
+          const r = await api<{ merged: number; deleted: number }>(
+            "/api/produk/dedupe/resolve",
+            { method: "POST", body: JSON.stringify({ auto: true }) }
+          );
+          await Swal.fire({
+            title: "Selesai",
+            text: `${r.deleted} duplikat dihapus, ${r.merged} grup digabung.`,
+            icon: "success",
+            confirmButtonColor: "#A83D00",
+          });
+        }
+      }
+
+      // Confirm groups: tanya per grup.
+      for (const group of res.confirm) {
+        const options: Record<string, string> = {};
+        for (const p of group.products) {
+          options[String(p.id)] = `${p.kode_produk} — ${p.nama_produk} — Rp ${p.harga ?? "?"} / ${p.satuan}`;
+        }
+        const pick = await Swal.fire({
+          title: `Pilih yang benar: ${group.nama}`,
+          text: "Beberapa produk sama nama tapi harga/satuan berbeda. Pilih yang akan dipertahankan; sisanya digabung ke sini.",
+          input: "radio",
+          inputOptions: options,
+          inputValidator: (v) => (v ? undefined : "Pilih salah satu."),
+          showCancelButton: true,
+          confirmButtonColor: "#A83D00",
+          cancelButtonColor: "#64748B",
+          confirmButtonText: "Gabungkan",
+          cancelButtonText: "Lewati grup ini",
+          reverseButtons: true,
+        });
+        if (!pick.isConfirmed || !pick.value) continue;
+        const keepId = Number(pick.value);
+        const deleteIds = group.products
+          .map((p) => p.id)
+          .filter((id) => id !== keepId);
+        if (deleteIds.length === 0) continue;
+        const r = await api<{ merged: number; deleted: number }>(
+          "/api/produk/dedupe/resolve",
+          { method: "POST", body: JSON.stringify({ groups: [{ keep_id: keepId, delete_ids: deleteIds }] }) }
+        );
+        await Swal.fire({
+          title: "Selesai",
+          text: `${r.deleted} duplikat digabung ke ${group.products.find((p) => p.id === keepId)?.kode_produk}.`,
+          icon: "success",
+          confirmButtonColor: "#A83D00",
+        });
+      }
+
+      await loadProducts(page, query, categoryFilter, subcategoryFilter, undefined, true);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setDeduping(false);
+    }
+  }
   async function handleCheckImages() {
     if (checkingImages) return;
     setCheckingImages(true);
@@ -1437,6 +1531,14 @@ export default function ProductsPage() {
               </p>
 
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleDedupe()}
+                  disabled={deduping}
+                  className="flex items-center gap-2 rounded-md border border-[#E5EAF3] bg-white px-3 py-2 text-xs font-bold text-[#172B4D] transition hover:bg-[#F8FAFD] disabled:opacity-50"
+                >
+                  {deduping ? "Mencari..." : "Cari Duplikat"}
+                </button>
                 <button
                   type="button"
                   onClick={() => void handleCheckImages()}
