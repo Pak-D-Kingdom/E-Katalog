@@ -221,21 +221,6 @@ function HomeHeroSlider({
           />
         ))}
       </div>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 120"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-8 w-full sm:h-10 lg:h-12"
-      >
-        <path
-          fill="var(--palette-accent)"
-          d="M0 36C155 100 284 106 454 76c177-31 283-63 454-48 200 18 347 75 532 5v100H0Z"
-        />
-        <path
-          fill="var(--palette-page)"
-          d="M0 76c165-52 289-37 451-10 174 29 312 30 486-1 178-32 331-66 503-8v80H0Z"
-        />
-      </svg>
     </div>
   );
 }
@@ -271,7 +256,6 @@ export default function HomePage({
   return <>
     <section id="home" className="relative overflow-hidden bg-[var(--palette-page)]">
       <HomeHeroSlider instanceName={instanceName} slides={slides} />
-      <HomeSectionWave background="var(--palette-surface-muted)" />
     </section>
 
     <section className="relative overflow-hidden bg-[var(--palette-surface-muted)]">
