@@ -15,8 +15,13 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
+  const isAdminDashboard = pathname.startsWith("/admin/dashboard");
+
   return (
-    <div key={`${pathname}${hash}`} className="page-transition">
+    <div
+      key={`${pathname}${hash}`}
+      className={`page-transition${isAdminDashboard ? " page-transition-admin" : ""}`}
+    >
       {children}
     </div>
   );

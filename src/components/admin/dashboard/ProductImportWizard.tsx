@@ -31,6 +31,12 @@ const PRODUCT_CATEGORIES = [
   "Perawatan",
   "Perawatan & Maintenance",
 ];
+const PRODUCT_CATEGORY_GROUPS = [
+  ["Bahan Baku", "Bahan Baku & Food Supplies"],
+  ["Peralatan", "Peralatan Dapur"],
+  ["Perizinan", "Perizinan & Legalitas"],
+  ["Perawatan", "Perawatan & Maintenance"],
+];
 
 type MappingKey =
   | "sku"
@@ -57,6 +63,15 @@ type ParsedWorkbook = {
   headers: string[];
   rows: ParsedRow[];
 };
+type ExistingProductPreview = {
+  kode_produk: string;
+  nama_produk: string;
+  nama_kategori: string;
+  jenis_harga: string;
+  harga: number | string | null;
+  harga_min: number | string | null;
+  harga_max: number | string | null;
+};
 type ValidatedRow = {
   row: ParsedRow;
   name: string;
@@ -66,10 +81,28 @@ type ValidatedRow = {
   estimatedValue: number;
   issues: string[];
 };
+type ExistingProductMatchMethod = "sku" | "category" | "name" | "ambiguous";
+type ExistingProductMatch = {
+  method: ExistingProductMatchMethod;
+  product: ExistingProductPreview | null;
+};
+type PreviewEntry = {
+  item: ValidatedRow;
+  match: ExistingProductMatch | null;
+};
+type ProductFieldChange = {
+  sheet: string;
+  rowNumber: number;
+  sku: string;
+  name: string;
+  before: string;
+  after: string;
+};
 type ImportResult = {
   total: number;
   berhasil: number;
   produkBaru?: number;
+  dataBerubah?: number;
   dilewati?: number;
   gagal: number;
   detailGagal?: Array<{
@@ -221,6 +254,48 @@ function normalizeText(value: unknown): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+function normalizeProductCategory(value: string): string {
+  const normalized = normalizeText(value);
+  const group = PRODUCT_CATEGORY_GROUPS.find((aliases) =>
+    aliases.some((alias) => normalizeText(alias) === normalized)
+  );
+  return group ? normalizeText(group[0]) : normalized;
+}
+
+function findExistingProductMatch(
+  row: ValidatedRow,
+  products: ExistingProductPreview[]
+): ExistingProductMatch | null {
+  const sku = row.sku.trim().toLowerCase();
+  const skuMatch = sku
+    ? products.find((product) => product.kode_produk.trim().toLowerCase() === sku)
+    : undefined;
+  if (skuMatch) {
+    return { method: "sku", product: skuMatch };
+  }
+
+  const name = normalizeText(row.name);
+  if (!name) return null;
+
+  const sameName = products.filter(
+    (product) => normalizeText(product.nama_produk) === name
+  );
+  const category = normalizeProductCategory(row.category || row.row.sheetName);
+  const sameCategory = sameName.filter(
+    (product) => normalizeProductCategory(product.nama_kategori) === category
+  );
+
+  if (sameCategory.length === 1) {
+    return { method: "category", product: sameCategory[0] };
+  }
+  if (sameCategory.length > 1 || sameName.length > 1) {
+    return { method: "ambiguous", product: null };
+  }
+  return sameName.length === 1
+    ? { method: "name", product: sameName[0] }
+    : null;
 }
 
 function isKnownCategorySheet(sheetName: string): boolean {
@@ -405,6 +480,42 @@ function formatRupiah(value: number): string {
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(value);
+}
+
+function getExistingPriceLabel(product: ExistingProductPreview): string {
+  if (normalizeText(product.jenis_harga).includes("rentang")) {
+    const min = parsePrice(product.harga_min);
+    const max = parsePrice(product.harga_max);
+    return min === null || max === null
+      ? "-"
+      : `${formatRupiah(min)} - ${formatRupiah(max)}`;
+  }
+
+  const price = parsePrice(product.harga);
+  return price === null ? "-" : formatRupiah(price);
+}
+
+function getUpdateFieldChanges(entry: PreviewEntry): ProductFieldChange[] {
+  const existing = entry.match?.product;
+  if (!existing || entry.match?.method === "ambiguous") return [];
+
+  const nextPrice = entry.item.priceLabel;
+  const currentPrice = getExistingPriceLabel(existing);
+  if (
+    nextPrice === "Harga belum dipetakan" ||
+    currentPrice === nextPrice
+  ) {
+    return [];
+  }
+
+  return [{
+    sheet: entry.item.row.sheetName,
+    rowNumber: entry.item.row.rowNumber,
+    sku: existing.kode_produk,
+    name: existing.nama_produk,
+    before: currentPrice,
+    after: nextPrice,
+  }];
 }
 
 function formatCompactRupiah(value: number): string {
@@ -626,6 +737,171 @@ function SummaryCard({
   );
 }
 
+function ProductPreviewTable({
+  title,
+  rows,
+  mapping,
+  type,
+}: {
+  title: string;
+  rows: PreviewEntry[];
+  mapping: ImportMapping;
+  type: "new" | "update";
+}) {
+  const visibleRows = rows.slice(0, 5);
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-admin-border bg-admin-surface shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-admin-border-soft p-4 sm:px-5">
+        <div>
+          <h2 className="text-sm font-bold text-admin-primary">{title}</h2>
+          <p className="mt-1 text-[10px] text-admin-text-muted">
+            Menampilkan {visibleRows.length} dari {rows.length} baris.
+          </p>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="min-w-[760px] w-full text-left text-[10px]">
+          <thead className="bg-admin-neutral-muted text-[9px] font-bold uppercase text-admin-text-muted">
+            <tr>
+              <th className="px-3 py-3">Sheet / Baris</th>
+              <th className="px-3 py-3">SKU Produk</th>
+              <th className="px-3 py-3">Nama Produk</th>
+              <th className="px-3 py-3">Kategori</th>
+              <th className="px-3 py-3">Harga</th>
+              <th className="px-3 py-3">Satuan</th>
+              <th className="px-3 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-admin-border-soft">
+            {visibleRows.map(({ item, match }, index) => (
+              <tr
+                key={`${item.row.sheetName}-${item.row.rowNumber}-${index}`}
+                className={index % 2 ? "bg-admin-neutral-muted/40" : ""}
+              >
+                <td className="whitespace-nowrap px-3 py-3 text-admin-text-muted">
+                  {item.row.sheetName} / {item.row.rowNumber}
+                </td>
+                <td className="px-3 py-3 font-mono text-[9px] font-bold text-admin-primary">
+                  {item.sku || "Otomatis"}
+                </td>
+                <td className="max-w-[180px] px-3 py-3">
+                  <p className="font-bold text-admin-text">{item.name || "-"}</p>
+                  <p className="mt-0.5 max-w-[170px] truncate text-[9px] text-admin-text-muted">
+                    {getMappedText(item.row, "description", mapping) || "Deskripsi belum tersedia"}
+                  </p>
+                </td>
+                <td className="px-3 py-3 text-admin-text-muted">{item.category || "-"}</td>
+                <td className="px-3 py-3 font-semibold text-admin-primary">{item.priceLabel}</td>
+                <td className="px-3 py-3 text-admin-text-muted">
+                  {getMappedText(item.row, "unit", mapping) || "unit"}
+                </td>
+                <td className="px-3 py-3">
+                  {item.issues.length > 0 ? (
+                    <span
+                      className="rounded-full bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-800"
+                      title={item.issues.join(" ")}
+                    >
+                      Perlu ditinjau
+                    </span>
+                  ) : type === "new" ? (
+                    <span className="rounded-full bg-cyan-50 px-2 py-1 text-[9px] font-bold text-cyan-800">
+                      Akan ditambahkan
+                    </span>
+                  ) : match?.method === "ambiguous" ? (
+                    <span className="rounded-full bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-800">
+                      Perlu SKU unik
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-800">
+                      {match?.method === "sku" ? "SKU cocok" : match?.method === "category" ? "Kategori & nama cocok" : "Nama cocok"}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {visibleRows.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-3 py-6 text-center text-admin-text-muted">
+                  Tidak ada data pada bagian ini.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function ProductUpdateChangesTable({
+  rows,
+}: {
+  rows: ProductFieldChange[];
+}) {
+  return (
+    <section
+      id="tabel-perubahan-update"
+      className="overflow-hidden rounded-2xl border border-admin-border bg-admin-surface shadow-sm"
+      aria-label="Tabel perubahan data produk existing"
+    >
+      <div className="border-b border-admin-border-soft p-4 sm:px-5">
+        <h2 className="text-sm font-bold text-admin-primary">
+          Perubahan Harga Produk Existing
+        </h2>
+        <p className="mt-1 text-[10px] text-admin-text-muted">
+          Perbandingan harga saat ini dengan harga dari file import.
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="min-w-[760px] w-full text-left text-[10px]">
+          <thead className="bg-admin-neutral-muted text-[9px] font-bold uppercase text-admin-text-muted">
+            <tr>
+              <th className="px-3 py-3">SKU / Produk</th>
+              <th className="px-3 py-3">Sheet / Baris</th>
+              <th className="px-3 py-3">Harga Saat Ini</th>
+              <th className="px-3 py-3">Harga dari File</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-admin-border-soft">
+            {rows.map((change, index) => (
+              <tr
+                key={`${change.sheet}-${change.rowNumber}-${change.sku}`}
+                className={index % 2 ? "bg-admin-neutral-muted/40" : ""}
+              >
+                <td className="max-w-56 px-3 py-3">
+                  <p className="font-mono text-[9px] font-bold text-admin-primary">
+                    {change.sku}
+                  </p>
+                  <p className="mt-0.5 truncate font-semibold text-admin-text">
+                    {change.name}
+                  </p>
+                </td>
+                <td className="whitespace-nowrap px-3 py-3 text-admin-text-muted">
+                  {change.sheet} / {change.rowNumber}
+                </td>
+                <td className="max-w-64 whitespace-pre-wrap break-words px-3 py-3 text-admin-text-muted">
+                  {change.before}
+                </td>
+                <td className="max-w-64 whitespace-pre-wrap break-words px-3 py-3 font-semibold text-admin-primary">
+                  {change.after}
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-3 py-6 text-center text-admin-text-muted">
+                  Tidak ada perubahan harga yang terdeteksi.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function ProductImportWizard() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -635,9 +911,11 @@ export default function ProductImportWizard() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [dragging, setDragging] = useState(false);
   const [parsing, setParsing] = useState(false);
+  const [loadingExistingProducts, setLoadingExistingProducts] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
+  const [existingProducts, setExistingProducts] = useState<ExistingProductPreview[] | null>(null);
   const [validatedAt, setValidatedAt] = useState<Date | null>(null);
   const [processingTimeMs, setProcessingTimeMs] = useState<number | null>(null);
   const [checksum, setChecksum] = useState("");
@@ -649,6 +927,30 @@ export default function ProductImportWizard() {
     [parsed, mapping]
   );
   const validRows = validatedRows.filter((item) => item.issues.length === 0);
+  const previewGroups = useMemo(() => {
+    const newRows: PreviewEntry[] = [];
+    const updateRows: PreviewEntry[] = [];
+
+    for (const item of validatedRows) {
+      const match = existingProducts
+        ? findExistingProductMatch(item, existingProducts)
+        : null;
+      if (match) {
+        updateRows.push({ item, match });
+      } else {
+        newRows.push({ item, match: null });
+      }
+    }
+
+    return { newRows, updateRows };
+  }, [existingProducts, validatedRows]);
+  const updateFieldChanges = useMemo(
+    () =>
+      previewGroups.updateRows.flatMap((entry) =>
+        getUpdateFieldChanges(entry)
+      ),
+    [previewGroups.updateRows]
+  );
   const invalidRows = validatedRows.length - validRows.length;
   const skuConflictRows = validatedRows.filter((item) =>
     item.issues.includes("SKU duplikat di dalam file.")
@@ -687,13 +989,35 @@ export default function ProductImportWizard() {
   }, [mapping]);
   const validationPassed = invalidRows === 0 && mappingErrors.length === 0;
 
+  async function fetchExistingProducts(): Promise<ExistingProductPreview[]> {
+    const response = await fetch(
+      "/api/produk?admin=1&codesOnly=1&includeDetails=1",
+      { cache: "no-store" }
+    );
+    const data = (await response.json().catch(() => null)) as
+      | {
+          produk?: ExistingProductPreview[];
+          error?: string;
+        }
+      | null;
+    if (!response.ok) {
+      throw new Error(data?.error || "Data produk yang sudah ada gagal dimuat.");
+    }
+    if (!data || !Array.isArray(data.produk)) {
+      throw new Error("Server mengembalikan daftar produk yang tidak valid.");
+    }
+    return data.produk;
+  }
+
   async function handleFile(fileToRead: File | null) {
-    if (!fileToRead) return;
+    if (!fileToRead || parsing || loadingExistingProducts) return;
     const startedAt = performance.now();
+    let parsedSuccessfully = false;
     setError("");
     setResult(null);
     setFile(null);
     setParsed(null);
+    setExistingProducts(null);
     setProcessingTimeMs(null);
     setShowAllPreviewRows(false);
     setShowSkuConflictDetails(false);
@@ -722,6 +1046,7 @@ export default function ProductImportWizard() {
       setChecksum(hash);
       setValidatedAt(new Date());
       setProcessingTimeMs(performance.now() - startedAt);
+      parsedSuccessfully = true;
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -730,6 +1055,21 @@ export default function ProductImportWizard() {
       );
     } finally {
       setParsing(false);
+    }
+
+    if (parsedSuccessfully) {
+      setLoadingExistingProducts(true);
+      try {
+        setExistingProducts(await fetchExistingProducts());
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Data produk yang sudah ada gagal dimuat."
+        );
+      } finally {
+        setLoadingExistingProducts(false);
+      }
     }
   }
 
@@ -747,6 +1087,7 @@ export default function ProductImportWizard() {
     setValidatedAt(null);
     setProcessingTimeMs(null);
     setResult(null);
+    setExistingProducts(null);
     setShowAllPreviewRows(false);
     setShowSkuConflictDetails(false);
     setError("");
@@ -763,7 +1104,7 @@ export default function ProductImportWizard() {
     setStep(2);
   }
 
-  function continueToConfirmation() {
+  async function continueToConfirmation() {
     if (mappingErrors.length > 0) {
       setError(mappingErrors[0]);
       return;
@@ -772,9 +1113,22 @@ export default function ProductImportWizard() {
       setError("Tidak ada baris valid untuk diimpor. Periksa pemetaan dan data file.");
       return;
     }
+
+    setLoadingExistingProducts(true);
     setError("");
-    setValidatedAt(new Date());
-    setStep(3);
+    try {
+      setExistingProducts(await fetchExistingProducts());
+      setValidatedAt(new Date());
+      setStep(3);
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Data produk yang sudah ada gagal dimuat."
+      );
+    } finally {
+      setLoadingExistingProducts(false);
+    }
   }
 
   async function confirmImport() {
@@ -790,14 +1144,32 @@ export default function ProductImportWizard() {
       return;
     }
 
+    if (!existingProducts) {
+      const message = "Daftar produk existing belum dimuat. Kembali ke pratinjau dan coba lagi.";
+      setError(message);
+      await Swal.fire({
+        title: "Pratinjau belum siap",
+        text: message,
+        icon: "warning",
+        confirmButtonText: "Mengerti",
+      });
+      return;
+    }
+
+    const newCount = previewGroups.newRows.filter(
+      ({ item }) => item.issues.length === 0
+    ).length;
+    const updateCount = previewGroups.updateRows.filter(
+      ({ item }) => item.issues.length === 0
+    ).length;
     const confirmation = await Swal.fire({
-      title: "Konfirmasi simpan produk?",
-      text: `${validRows.length} produk valid akan dikirim dan disimpan ke katalog. Produk yang gagal validasi server akan ditampilkan pada hasil import.`,
+      title: "Konfirmasi import & update produk?",
+      text: `${newCount} produk baru akan ditambahkan dan ${updateCount} produk existing akan diperbarui. ${invalidRows} baris perlu ditinjau dan mungkin ditolak server.`,
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "var(--palette-admin-primary)",
       cancelButtonColor: "var(--palette-admin-text-muted)",
-      confirmButtonText: "Ya, simpan produk",
+      confirmButtonText: "Ya, proses semua data",
       cancelButtonText: "Periksa kembali",
       reverseButtons: true,
     });
@@ -813,7 +1185,7 @@ export default function ProductImportWizard() {
 
       const formData = new FormData();
       formData.append("file", mappedFile);
-      formData.append("mode", "baru");
+      formData.append("mode", "semua");
       const response = await fetch("/api/produk/import", {
         method: "POST",
         body: formData,
@@ -871,10 +1243,10 @@ export default function ProductImportWizard() {
               Katalog B2B Multi-Kategori
             </p>
             <h1 className="mt-1 text-xl font-black tracking-tight text-admin-primary sm:text-2xl">
-              Import Produk Baru (Excel / CSV)
+              Import Produk &amp; Update Data (Excel / CSV)
             </h1>
             <p className="mt-2 max-w-2xl text-xs leading-5 text-admin-text-muted sm:text-sm">
-              Unggah daftar SKU dan komoditas produk baru ke katalog B2B CV Beli Indonesia secara massal dengan validasi skema otomatis, sinkronisasi unit satuan, dan audit log procurement instan.
+              Unggah satu file untuk menambahkan produk baru sekaligus memperbarui data produk yang sudah ada, dengan validasi skema otomatis dan pratinjau terpisah sebelum diproses.
             </p>
           </div>
           <a
@@ -930,7 +1302,7 @@ export default function ProductImportWizard() {
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                disabled={parsing}
+                disabled={parsing || loadingExistingProducts}
                 className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-admin-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-admin-primary-hover disabled:opacity-60"
               >
                 {parsing ? <Loader2 size={15} className="animate-spin" /> : <FileSpreadsheet size={15} />}
@@ -941,6 +1313,7 @@ export default function ProductImportWizard() {
                 type="file"
                 accept=".xlsx,.xls,.csv"
                 className="hidden"
+                disabled={parsing || loadingExistingProducts}
                 onChange={(event) => {
                   void handleFile(event.currentTarget.files?.[0] ?? null);
                   event.currentTarget.value = "";
@@ -1103,7 +1476,7 @@ export default function ProductImportWizard() {
                 <div className="overflow-hidden rounded-lg border border-admin-border bg-admin-surface">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-border-soft px-3 py-2.5">
                     <h3 className="text-[10px] font-bold text-admin-primary">
-                      Pratinjau Data Unggahan (Semua Kolom)
+                      Pratinjau File Mentah (Semua Kolom)
                     </h3>
                     <div className="flex items-center gap-2">
                       <span className="rounded-full bg-admin-neutral-muted px-2 py-1 text-[8px] font-semibold text-admin-text-muted">
@@ -1124,34 +1497,66 @@ export default function ProductImportWizard() {
                     <table className="min-w-max text-left text-[10px]">
                       <thead className="bg-admin-neutral-muted text-[9px] font-bold uppercase text-admin-text-muted">
                         <tr>
-                          <th className="whitespace-nowrap px-3 py-2">Sheet / Baris</th>
-                          {parsed.headers.map((header) => (
-                            <th key={header} className="max-w-48 px-3 py-2">
-                              {header}
-                            </th>
-                          ))}
+                          <th className="whitespace-nowrap px-3 py-2">Nama Barang</th>
+                          <th className="whitespace-nowrap px-3 py-2">Kode SKU</th>
+                          <th className="whitespace-nowrap px-3 py-2">Kategori</th>
+                          <th className="whitespace-nowrap px-3 py-2">Sub Kategori</th>
+                          <th className="whitespace-nowrap px-3 py-2">Harga</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-admin-border-soft">
-                        {(showAllPreviewRows ? parsed.rows : parsed.rows.slice(0, 4)).map((row, index) => (
-                          <tr key={`${row.sheetName}-${row.rowNumber}-${index}`}>
-                            <td className="whitespace-nowrap px-3 py-2 text-admin-text-muted">
-                              {row.sheetName} / {row.rowNumber}
+                        {(showAllPreviewRows
+                          ? validatedRows
+                          : validatedRows.slice(0, 4)
+                        ).map((item, index) => (
+                          <tr key={`${item.row.sheetName}-${item.row.rowNumber}-${index}`}>
+                            <td className="max-w-64 whitespace-pre-wrap break-words px-3 py-2 text-admin-text">
+                              {item.name || "-"}
                             </td>
-                            {parsed.headers.map((header) => (
-                              <td
-                                key={header}
-                                className="max-w-64 whitespace-pre-wrap break-words px-3 py-2 text-admin-text"
-                              >
-                                {formatPreviewCell(row.values[header])}
-                              </td>
-                            ))}
+                            <td className="whitespace-nowrap px-3 py-2 font-mono text-admin-text">
+                              {item.sku || "-"}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-admin-text">
+                              {item.category || "-"}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 text-admin-text">
+                              {getMappedText(item.row, "subcategory", mapping) || "-"}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2 font-semibold text-admin-primary">
+                              {item.priceLabel}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                 </div>
+
+                {loadingExistingProducts && (
+                  <p
+                    role="status"
+                    className="flex items-center gap-2 rounded-lg bg-admin-primary-soft p-3 text-[10px] font-medium text-admin-primary"
+                  >
+                    <Loader2 size={14} className="animate-spin" />
+                    Memeriksa kecocokan produk dan perubahan data...
+                  </p>
+                )}
+                {existingProducts && updateFieldChanges.length > 0 && (
+                  <ProductUpdateChangesTable rows={updateFieldChanges} />
+                )}
+                {existingProducts &&
+                  updateFieldChanges.length === 0 &&
+                  previewGroups.updateRows.length > 0 && (
+                    <p className="rounded-lg bg-admin-neutral-muted p-3 text-[10px] text-admin-text-muted">
+                      Produk existing cocok, tetapi tidak ada perubahan harga. Jika nama produk ambigu, isi SKU agar produk dapat ditentukan.
+                    </p>
+                  )}
+                {existingProducts &&
+                  previewGroups.updateRows.length === 0 && (
+                    <p className="rounded-lg bg-admin-neutral-muted p-3 text-[10px] text-admin-text-muted">
+                      Tidak ditemukan produk existing yang cocok berdasarkan SKU, nama, atau kategori; pratinjau update harga tidak ditampilkan.
+                    </p>
+                  )}
               </div>
             )}
 
@@ -1469,12 +1874,21 @@ export default function ProductImportWizard() {
                 </button>
                 <button
                   type="button"
-                  onClick={continueToConfirmation}
-                  disabled={mappingErrors.length > 0 || validRows.length === 0}
+                  onClick={() => void continueToConfirmation()}
+                  disabled={loadingExistingProducts || mappingErrors.length > 0 || validRows.length === 0}
                   className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-admin-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Lanjutkan ke Konfirmasi &amp; Simpan ({validRows.length} Baris)
-                  <ArrowRight size={15} />
+                  {loadingExistingProducts ? (
+                    <>
+                      <Loader2 size={15} className="animate-spin" />
+                      Memuat data produk...
+                    </>
+                  ) : (
+                    <>
+                      Lanjutkan ke Pratinjau &amp; Konfirmasi ({validRows.length} Baris)
+                      <ArrowRight size={15} />
+                    </>
+                  )}
                 </button>
               </div>
             </section>
@@ -1553,17 +1967,17 @@ export default function ProductImportWizard() {
               <section className="rounded-2xl border border-admin-border bg-admin-surface p-4 shadow-sm sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-sm font-bold text-admin-primary">Ringkasan Batch Produk Baru</h2>
-                    <p className="mt-1 text-[10px] text-admin-text-muted">Tinjau sampel data dan estimasi sebelum publikasi.</p>
+                    <h2 className="text-sm font-bold text-admin-primary">Ringkasan Import &amp; Update Data</h2>
+                    <p className="mt-1 text-[10px] text-admin-text-muted">Data existing dicocokkan berdasarkan SKU, lalu nama dan kategori.</p>
                   </div>
                   <span className="rounded-full bg-admin-neutral-muted px-3 py-1.5 text-[9px] font-bold text-admin-primary">
                     {checksum ? `Batch Import #${checksum.slice(0, 8).toUpperCase()}` : "Batch Import"}
                   </span>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <SummaryCard label="Total Produk Baru" value={String(validRows.length)} note="Siap diterbitkan" />
+                  <SummaryCard label="Produk Baru" value={String(previewGroups.newRows.filter(({ item }) => item.issues.length === 0).length)} note="Akan ditambahkan" />
+                  <SummaryCard label="Produk Diperbarui" value={String(previewGroups.updateRows.filter(({ item }) => item.issues.length === 0).length)} note="SKU/nama cocok" />
                   <SummaryCard label="Distribusi Kategori" value={String(categoryCounts.length)} note="Kategori terdeteksi" />
-                  <SummaryCard label="Estimasi Batch" value={formatRupiah(estimatedTotal)} note="Nilai minimum indikatif" />
                   <SummaryCard label="Status Validasi" value={invalidRows === 0 ? "100%" : `${validRows.length}/${validatedRows.length}`} note={invalidRows === 0 ? "Lolos validasi awal" : `${invalidRows} baris perlu ditinjau`} accent />
                 </div>
                 <div className="mt-4 rounded-xl border border-admin-border-soft p-3">
@@ -1592,57 +2006,21 @@ export default function ProductImportWizard() {
                 </div>
               </section>
 
-              <section className="overflow-hidden rounded-2xl border border-admin-border bg-admin-surface shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-admin-border-soft p-4 sm:px-5">
-                  <div>
-                    <h2 className="text-sm font-bold text-admin-primary">Daftar Sampel Produk yang Akan Diimpor</h2>
-                    <p className="mt-1 text-[10px] text-admin-text-muted">Menampilkan {Math.min(validatedRows.length, 5)} dari {validatedRows.length} SKU tervalidasi.</p>
-                  </div>
-                  <span className="rounded-full bg-cyan-50 px-2.5 py-1 text-[9px] font-bold text-cyan-800">
-                    {invalidRows === 0 ? "Validasi Awal Lolos" : `${invalidRows} Peringatan`}
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="min-w-[660px] w-full text-left text-[10px]">
-                    <thead className="bg-admin-neutral-muted text-[9px] font-bold uppercase text-admin-text-muted">
-                      <tr>
-                        <th className="px-3 py-3">SKU Produk</th>
-                        <th className="px-3 py-3">Nama Produk</th>
-                        <th className="px-3 py-3">Kategori</th>
-                        <th className="px-3 py-3">Harga Satuan</th>
-                        <th className="px-3 py-3">Satuan</th>
-                        <th className="px-3 py-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-admin-border-soft">
-                      {validatedRows.slice(0, 5).map((item, index) => (
-                        <tr key={`${item.row.sheetName}-${item.row.rowNumber}-${index}`} className={index % 2 ? "bg-admin-neutral-muted/40" : ""}>
-                          <td className="px-3 py-3 font-mono text-[9px] font-bold text-admin-primary">{item.sku || "Otomatis"}</td>
-                          <td className="max-w-[180px] px-3 py-3">
-                            <p className="font-bold text-admin-text">{item.name || "-"}</p>
-                            <p className="mt-0.5 max-w-[170px] truncate text-[9px] text-admin-text-muted">
-                              {getMappedText(item.row, "description", mapping) || "Deskripsi belum tersedia"}
-                            </p>
-                          </td>
-                          <td className="px-3 py-3 text-admin-text-muted">{item.category || "-"}</td>
-                          <td className="px-3 py-3 font-semibold text-admin-primary">{item.priceLabel}</td>
-                          <td className="px-3 py-3 text-admin-text-muted">{getMappedText(item.row, "unit", mapping) || "unit"}</td>
-                          <td className="px-3 py-3">
-                            {item.issues.length === 0 ? (
-                              <span className="rounded-full bg-cyan-50 px-2 py-1 text-[9px] font-bold text-cyan-800">Siap Live</span>
-                            ) : (
-                              <span className="rounded-full bg-red-50 px-2 py-1 text-[9px] font-bold text-red-700" title={item.issues.join(" ")}>Perlu ditinjau</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="px-4 py-3 text-[9px] text-admin-text-muted sm:px-5">
-                  Data harga dan SKU akan divalidasi ulang di server saat konfirmasi.
-                </p>
-              </section>
+              <ProductPreviewTable
+                title={`Produk Baru (${previewGroups.newRows.length})`}
+                rows={previewGroups.newRows}
+                mapping={mapping}
+                type="new"
+              />
+              <ProductPreviewTable
+                title={`Update Produk Existing (${previewGroups.updateRows.length})`}
+                rows={previewGroups.updateRows}
+                mapping={mapping}
+                type="update"
+              />
+              <p className="px-1 text-[9px] text-admin-text-muted">
+                Data harga dan SKU akan divalidasi ulang di server saat konfirmasi.
+              </p>
             </div>
 
             <aside className="space-y-4">
@@ -1681,9 +2059,13 @@ export default function ProductImportWizard() {
                   Dampak Pembaruan Katalog
                 </h2>
                 <div className="mt-3 rounded-lg bg-admin-neutral-muted p-3">
-                  <p className="text-[9px] text-admin-text-muted">Kandidat produk baru</p>
-                  <p className="mt-1 text-base font-black text-admin-primary">{validRows.length} SKU</p>
-                  <p className="mt-1 text-[9px] text-admin-text-muted">SKU yang sudah ada akan dilewati oleh mode import produk baru.</p>
+                  <p className="text-[9px] text-admin-text-muted">Produk dalam pratinjau</p>
+                  <p className="mt-1 text-base font-black text-admin-primary">
+                    {previewGroups.newRows.length} baru · {previewGroups.updateRows.length} update
+                  </p>
+                  <p className="mt-1 text-[9px] text-admin-text-muted">
+                    SKU baru akan ditambahkan; kecocokan SKU/nama-kategori akan memperbarui produk yang ada.
+                  </p>
                 </div>
                 {invalidRows > 0 && (
                   <p className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-[9px] leading-4 text-amber-900">
@@ -1705,7 +2087,7 @@ export default function ProductImportWizard() {
                 Hasil Import Selesai
               </h2>
               <p className="mt-2 text-xs text-cyan-900">
-                {result.berhasil} berhasil · {result.dilewati ?? 0} dilewati · {result.gagal} gagal dari {result.total} baris.
+                {result.produkBaru ?? 0} produk baru · {Math.max(0, result.berhasil - (result.produkBaru ?? 0))} produk existing diproses · {result.dataBerubah ?? 0} produk berubah · {result.dilewati ?? 0} dilewati · {result.gagal} gagal dari {result.total} baris.
               </p>
               {result.detailGagal && result.detailGagal.length > 0 && (
                 <div className="mt-3 max-h-36 space-y-1 overflow-y-auto border-t border-cyan-200 pt-2 text-[10px] text-red-700">
@@ -1753,7 +2135,7 @@ export default function ProductImportWizard() {
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-admin-primary px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-                {saving ? "Menyimpan ke Database..." : `Konfirmasi & Simpan (${validRows.length} SKU)`}
+                {saving ? "Memproses Data..." : `Konfirmasi Import & Update (${validRows.length} SKU)`}
               </button>
             </div>
           )}

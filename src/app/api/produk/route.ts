@@ -27,6 +27,33 @@ export async function GET(request: Request) {
       await requireAdmin();
 
       if (searchParams.get("codesOnly") === "1") {
+        if (searchParams.get("includeDetails") === "1") {
+          const produk = await prisma.produk.findMany({
+            select: {
+              kode_produk: true,
+              nama_produk: true,
+              jenis_harga: true,
+              harga: true,
+              harga_min: true,
+              harga_max: true,
+              kategori: { select: { nama_kategori: true } },
+            },
+          });
+
+          return NextResponse.json({
+            kodeProduk: produk.map((item) => item.kode_produk),
+            produk: produk.map((item) => ({
+              kode_produk: item.kode_produk,
+              nama_produk: item.nama_produk,
+              jenis_harga: item.jenis_harga,
+              harga: item.harga,
+              harga_min: item.harga_min,
+              harga_max: item.harga_max,
+              nama_kategori: item.kategori?.nama_kategori ?? "",
+            })),
+          });
+        }
+
         const produk = await prisma.produk.findMany({
           select: { kode_produk: true },
         });
