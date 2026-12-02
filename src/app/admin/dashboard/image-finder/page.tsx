@@ -164,7 +164,8 @@ export default function ImageFinderPage() {
   const [savingKey, setSavingKey] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{
-    total: number; updated: number; skipped: number; notFound: number; matchedByLegacySku: number;
+    total: number; updated: number; skipped: number; notFound: number;
+    invalid: number; unreachable: number; matchedByLegacySku: number;
   } | null>(null);
   const [checkingImages, setCheckingImages] = useState(false);
   const [brokenIds, setBrokenIds] = useState<number[]>([]);
@@ -473,12 +474,16 @@ export default function ImageFinderPage() {
     if (importing) return;
     const items = parseImportItems(importText);
     if (items.length === 0) {
-      Swal.fire("Info", "Tidak ada item yang bisa diparse. Periksa format (SQL/JSON/CSV).", "info");
+      Swal.fire("Info", "Tidak ada item yang bisa diparse. Periksa format (SQL/JSON/CSV/Excel).", "info");
+      return;
+    }
+    if (items.length > 200) {
+      Swal.fire("Terlalu banyak", "Maksimal 200 URL per import. Pecah file menjadi beberapa bagian.", "warning");
       return;
     }
     const confirm = await Swal.fire({
       title: `Import ${items.length} foto URL?`,
-      text: "Produk dicocokkan berdasarkan kode_produk. SKU lama dicocokkan berdasarkan nama dan urutan produk.",
+      text: "Produk dicocokkan berdasarkan kode_produk. Setiap URL dicek dulu; hanya gambar yang bisa dibuka yang menggantikan foto lama.",
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Import",
@@ -490,7 +495,8 @@ export default function ImageFinderPage() {
     setImportResult(null);
     try {
       const res = await api<{
-        total: number; updated: number; skipped: number; notFound: number; matchedByLegacySku: number;
+        total: number; updated: number; skipped: number; notFound: number;
+        invalid: number; unreachable: number; matchedByLegacySku: number;
       }>("/api/image-finder/import-foto-url", {
         method: "POST",
         body: JSON.stringify({ items }),
@@ -499,8 +505,8 @@ export default function ImageFinderPage() {
       await loadSummary();
       Swal.fire(
         "Selesai",
-        `Total ${res.total}: diperbarui ${res.updated}, cocok via SKU lama ${res.matchedByLegacySku}, dilewati ${res.skipped}, tidak ditemukan ${res.notFound}.`,
-        "success"
+        `Total ${res.total}: diperbarui ${res.updated}, cocok via SKU lama ${res.matchedByLegacySku}, dilewati ${res.skipped}, tidak ditemukan ${res.notFound}, URL tidak valid ${res.invalid}, gambar tidak bisa dibuka ${res.unreachable}.`,
+        res.invalid + res.unreachable + res.notFound > 0 ? "warning" : "success"
       );
     } catch (e) {
       Swal.fire("Gagal", e instanceof Error ? e.message : "Import gagal.", "error");
@@ -1072,7 +1078,9 @@ export default function ImageFinderPage() {
         <h2 className="text-sm font-bold text-[#172B4D]">Import Foto URL (SQL/JSON/CSV)</h2>
         <p className="mt-2 text-xs text-[#64748B]">
           Tempel isi file atau upload. Format: SQL UPDATE, JSON array, CSV (header kode_produk,foto_url), atau Excel
-          (.xlsx) hasil Export di atas. SKU lama berformat PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.
+          (.xlsx) hasil Export di atas. Maksimal 200 URL per import. Setiap URL dicek dulu (harus bisa dibuka dan
+          berupa gambar); URL rusak/lookaside dilewati tanpa mengubah foto lama. SKU lama berformat
+          PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#172B4D] px-4 py-2 text-sm font-bold text-white hover:bg-[#0f1f38]">
@@ -1129,7 +1137,10 @@ export default function ImageFinderPage() {
         </div>
         {importResult && (
           <p className="mt-3 text-xs text-[#172B4D]">
-            Total {importResult.total}: diperbarui {importResult.updated}, cocok via SKU lama {importResult.matchedByLegacySku}, dilewati {importResult.skipped}, tidak ditemukan {importResult.notFound}.
+            Total {importResult.total}: diperbarui {importResult.updated}, cocok via SKU lama{" "}
+            {importResult.matchedByLegacySku}, dilewati {importResult.skipped}, tidak ditemukan{" "}
+            {importResult.notFound}, URL tidak valid {importResult.invalid}, gambar tidak bisa dibuka{" "}
+            {importResult.unreachable}.
           </p>
         )}
       </section>
