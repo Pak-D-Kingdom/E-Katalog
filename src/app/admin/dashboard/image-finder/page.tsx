@@ -477,8 +477,8 @@ export default function ImageFinderPage() {
       Swal.fire("Info", "Tidak ada item yang bisa diparse. Periksa format (SQL/JSON/CSV/Excel).", "info");
       return;
     }
-    if (items.length > 200) {
-      Swal.fire("Terlalu banyak", "Maksimal 200 URL per import. Pecah file menjadi beberapa bagian.", "warning");
+    if (items.length > 500) {
+      Swal.fire("Terlalu banyak", "Maksimal 500 URL per import. Pecah file menjadi beberapa bagian.", "warning");
       return;
     }
     const confirm = await Swal.fire({
@@ -1078,7 +1078,7 @@ export default function ImageFinderPage() {
         <h2 className="text-sm font-bold text-[#172B4D]">Import Foto URL (SQL/JSON/CSV)</h2>
         <p className="mt-2 text-xs text-[#64748B]">
           Tempel isi file atau upload. Format: SQL UPDATE, JSON array, CSV (header kode_produk,foto_url), atau Excel
-          (.xlsx) hasil Export di atas. Maksimal 200 URL per import. Setiap URL dicek dulu (harus bisa dibuka dan
+          (.xlsx) hasil Export di atas. Maksimal 500 URL per import. Setiap URL dicek dulu (harus bisa dibuka dan
           berupa gambar); URL rusak/lookaside dilewati tanpa mengubah foto lama. SKU lama berformat
           PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.
         </p>
