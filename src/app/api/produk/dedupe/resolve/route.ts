@@ -90,12 +90,28 @@ export async function POST(request: Request) {
     let deleted = 0;
 
     await prisma.$transaction(async (tx) => {
+      const deletedIds = new Set<number>();
+
       for (const g of toResolve) {
         const keep = await tx.produk.findUnique({ where: { id: g.keep_id } });
         if (!keep) continue;
 
+        // kandidat_gambar_produk is unique per [produk_id, posisi], so moved
+        // candidates must be renumbered after the keep product's last posisi.
+        const maxPos = await tx.kandidat_gambar_produk.aggregate({
+          where: { produk_id: g.keep_id },
+          _max: { posisi: true },
+        });
+        let nextPos = (maxPos._max.posisi ?? -1) + 1;
+        let keepHasSelected = Boolean(
+          await tx.kandidat_gambar_produk.findFirst({
+            where: { produk_id: g.keep_id, dipilih: true },
+            select: { id: true },
+          })
+        );
+
         for (const dupId of g.delete_ids) {
-          if (dupId === g.keep_id) continue;
+          if (dupId === g.keep_id || deletedIds.has(dupId)) continue;
           const dup = await tx.produk.findUnique({ where: { id: dupId } });
           if (!dup) continue;
 
@@ -108,10 +124,19 @@ export async function POST(request: Request) {
             where: { produk_id: dupId },
             data: { produk_id: g.keep_id },
           });
-          await tx.kandidat_gambar_produk.updateMany({
+          const dupCandidates = await tx.kandidat_gambar_produk.findMany({
             where: { produk_id: dupId },
-            data: { produk_id: g.keep_id },
+            select: { id: true, dipilih: true },
+            orderBy: { posisi: "asc" },
           });
+          for (const candidate of dupCandidates) {
+            const dipilih = candidate.dipilih && !keepHasSelected;
+            await tx.kandidat_gambar_produk.update({
+              where: { id: candidate.id },
+              data: { produk_id: g.keep_id, posisi: nextPos++, dipilih },
+            });
+            if (dipilih) keepHasSelected = true;
+          }
           // pencarian_gambar_produk is 1:1 unique; delete duplicate's if keep already has one.
           const keepSearch = await tx.pencarian_gambar_produk.findUnique({
             where: { produk_id: g.keep_id },
@@ -136,6 +161,7 @@ export async function POST(request: Request) {
           }
 
           await tx.produk.delete({ where: { id: dupId } });
+          deletedIds.add(dupId);
           deleted += 1;
         }
         merged += 1;
@@ -149,8 +175,12 @@ export async function POST(request: Request) {
     }
     const code = (error as { code?: string })?.code;
     if (code === "P2002") {
+      const target = (error as { meta?: { target?: unknown } })?.meta?.target;
+      const fields = Array.isArray(target) ? target.join(", ") : String(target ?? "");
       return NextResponse.json(
-        { error: "Kode produk atau slug bentrok saat merge." },
+        {
+          error: `Bentrok nilai unik saat merge${fields ? ` (${fields})` : ""}.`,
+        },
         { status: 409 }
       );
     }
