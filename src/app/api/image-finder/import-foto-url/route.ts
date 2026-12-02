@@ -6,7 +6,7 @@ import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
-const MAX_ITEMS = 200;
+const MAX_ITEMS = 500;
 const CONCURRENCY = 8;
 
 const bodySchema = z.object({
