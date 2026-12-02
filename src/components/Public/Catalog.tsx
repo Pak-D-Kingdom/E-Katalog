@@ -755,12 +755,7 @@ export default function PublicCatalog({
       </header>
 
       {page === "home" ? <HomePage
-        offers={homeOffers}
-        loading={productsLoading}
         slides={homeSlides}
-        onAddOffer={addHomeOffer}
-        onOpenCart={openCart}
-        whatsappHref={whatsappHref}
         instanceName={instanceName}
       /> : <KatalogPage
         products={products}

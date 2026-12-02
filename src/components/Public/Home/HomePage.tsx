@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState, type TransitionEvent } from "react";
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, MessageCircle, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import {
   getProductDescription,
@@ -70,36 +70,39 @@ export function getHomeOffers(products: Product[]): HomeOffer[] {
     });
 }
 
-const homeCategories = ["Semua Kategori", "Bahan Baku", "Perizinan", "Perawatan", "Peralatan"];
 const homePillars = [
   {
-    icon: "â—‰",
     title: "Bahan Baku",
     categorySlug: "bahan-baku",
+    image: "/daging-sapi-australian-striploin.png",
+    imageAlt: "Daging sapi Australian striploin",
     badge: "Fresh & Dry",
     description: "Komoditas pangan bermutu tinggi, pasokan tepat dan terverifikasi halal, serta sembako grosir dan sanitasi kimia.",
     action: "Lihat Pasokan Pangan"
   },
   {
-    icon: "âœ¿",
     title: "Perizinan",
     categorySlug: "perizinan",
+    image: "/haccp-food-safety-audit.png",
+    imageAlt: "Audit keamanan pangan HACCP",
     badge: "Audit Standard",
     description: "Pendampingan sertifikasi kelayakan hygiene dan sertifikasi tata ruang dapur industri oleh auditor resmi.",
     action: "Lihat Paket Perizinan"
   },
   {
-    icon: "â–£",
     title: "Perawatan",
     categorySlug: "perawatan",
+    image: "/maintenance-deep-cleaning.png",
+    imageAlt: "Layanan perawatan dan deep cleaning",
     badge: "Preventif 24/7",
     description: "Kontrak inspeksi pipa gas bertekanan, servis cold-storage berkala, deep cleaning exhaust, dan penanggulangan hama.",
     action: "Lihat Paket Servis"
   },
   {
-    icon: "â™¨",
     title: "Peralatan",
     categorySlug: "peralatan",
+    image: "/commercial-combi-steam-oven.png",
+    imageAlt: "Commercial combi steam oven",
     badge: "Garansi 2 Thn",
     description: "Peralatan memasak kapasitas tinggi berbahan stainless steel food grade 304 tahan banting untuk produksi nonstop.",
     action: "Lihat Kitchen Hardware"
@@ -258,80 +261,16 @@ function HomeSectionWave({ background }: { background: string }) {
   );
 }
 
-function HomeOfferCard({ item, onDetail, onAdd }: { item: HomeOffer; onDetail: () => void; onAdd: (source: HTMLElement) => void }) {
-  return (
-    <article className="group overflow-hidden rounded-[1.4rem] border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-      <div className="relative aspect-[1.4/1] overflow-hidden bg-[var(--palette-border-muted)]">
-        {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>}
-        {item.overlayBadges && <span className="absolute left-2.5 top-2.5 rounded bg-white/95 px-2 py-1 text-[11px] font-semibold text-slate-700 shadow-sm">{item.category}</span>}
-      </div>
-      <div className="flex min-h-[190px] flex-col p-2.5 sm:min-h-[205px] sm:p-4">
-        <p className="text-[9px] font-bold uppercase tracking-[.1em] text-slate-500 sm:text-[11px] sm:tracking-[.13em]">SKU: {item.sku}</p>
-        <h3 className="mt-1.5 min-h-9 text-[13px] font-extrabold leading-4 text-slate-900 sm:mt-2 sm:min-h-10 sm:text-base sm:leading-5">{item.title}</h3>
-        <p className="mt-1.5 line-clamp-3 text-[11px] leading-4 text-slate-600 sm:mt-2 sm:text-[13px] sm:leading-5">{item.description}</p>
-        <div className="mt-auto space-y-2 pt-3">
-          <div className="min-w-0"><small className="block text-[10px] text-slate-500 sm:text-[11px]">{item.priceLabel}</small><b className="text-sm font-extrabold text-[var(--palette-primary)] sm:text-lg">{item.price}</b>{item.unit && <small className="ml-1 text-[10px] text-slate-500 sm:text-[11px]">{item.unit}</small>}</div>
-          <div className="flex gap-1.5">
-            <button type="button" onClick={onDetail} className="flex h-8 min-w-0 flex-1 items-center justify-center rounded bg-[var(--palette-blue-soft)] px-2 text-[10px] font-bold text-slate-700 hover:bg-[var(--palette-blue-hover)] sm:h-9 sm:px-4 sm:text-xs">Detail</button>
-            <button type="button" onClick={(event) => onAdd(event.currentTarget)} aria-label={`Tambah ${item.title} ke keranjang`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[var(--palette-primary-dark)] text-white hover:bg-[var(--palette-primary-hover)] sm:h-9 sm:w-10"><ShoppingCart size={14}/></button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export default function HomePage({
-  offers,
-  loading,
   slides,
-  onAddOffer,
-  onOpenCart,
-  whatsappHref,
   instanceName
 }: {
-  offers: HomeOffer[];
-  loading: boolean;
   slides: HomeSlide[];
-  onAddOffer: (offer: HomeOffer, source?: HTMLElement) => void;
-  onOpenCart: () => void;
-  whatsappHref: string;
   instanceName: string;
 }) {
-  const [homeCategory, setHomeCategory] = useState("Semua Kategori");
-  const [selectedHomeOffer, setSelectedHomeOffer] = useState<HomeOffer | null>(null);
-  const featuredHomeOffers = homeCategory === "Semua Kategori"
-    ? offers
-    : offers.filter((item) => item.category.toLowerCase().includes(homeCategory.toLowerCase()));
-
   return <>
     <section id="home" className="relative overflow-hidden bg-[var(--palette-page)]">
       <HomeHeroSlider instanceName={instanceName} slides={slides} />
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-12 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-9">
-        <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-          <div className="lg:min-w-0 lg:flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--palette-primary-soft)] px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-slate-600"><BadgeCheck size={14} className="text-[var(--palette-primary)]"/> KATALOG UNGGULAN B2B</span>
-            <h1 className="mt-4 text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-5xl">Produk &amp; Layanan Paling Diminati</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-5 text-slate-600 sm:text-base sm:leading-6 lg:text-lg lg:leading-7">Peralatan bersertifikasi, paket legalitas instan, kontrak servis dapur, dan pasokan bahan pokok siap kirim.</p>
-          </div>
-          <div className="flex w-full max-w-full flex-wrap gap-1 rounded-lg bg-[var(--palette-primary-soft)] p-1 lg:w-auto lg:shrink-0 lg:flex-nowrap">
-            {homeCategories.map((item) => <button key={item} onClick={() => setHomeCategory(item)} className={`shrink-0 rounded-md px-3 py-2.5 text-[13px] font-semibold ${homeCategory === item ? "bg-white text-slate-800 shadow-sm" : "text-slate-600 hover:bg-white/60"}`}>{item}</button>)}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {loading ? (
-            <p className="col-span-full py-8 text-center text-sm text-slate-500">Memuat produk unggulan...</p>
-          ) : featuredHomeOffers.length ? (
-            featuredHomeOffers.map((item) => <HomeOfferCard key={item.sku}
-             item={item} onDetail={() => setSelectedHomeOffer(item)} onAdd={(source) => onAddOffer(item, source)}/>)
-          ) : (
-            <p className="col-span-full py-8 text-center text-sm text-slate-500">Belum ada produk pada kategori ini.</p>
-          )}
-        </div>
-        <div className="mt-7 flex justify-center">
-          <Link href="/katalog" className="inline-flex items-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[var(--palette-primary-hover)] sm:px-5"><ShoppingBag size={13}/> Lihat Semua Produk di Katalog Lengkap <ArrowRight size={15}/></Link>
-        </div>
-      </div>
       <HomeSectionWave background="var(--palette-surface-muted)" />
     </section>
 
@@ -368,50 +307,27 @@ export default function HomePage({
           <Link href="/katalog" className="hidden items-center gap-1 pb-1 text-sm font-bold text-[var(--palette-primary)] sm:flex">Buka Seluruh Katalog B2B <ArrowRight size={16}/></Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {homePillars.map((item)=><article key={item.title} className="flex min-h-[290px] flex-col rounded-[2rem_0.75rem_2rem_0.75rem] bg-white p-5 shadow-sm">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--palette-sky-soft)] text-lg font-bold text-[var(--palette-primary)]">{item.icon}</span>
-            <h3 className="mt-4 text-lg font-extrabold text-slate-900">{item.title}</h3>
-            <span className="mt-2 w-fit rounded bg-[var(--palette-blue-soft)] px-2.5 py-1.5 text-xs text-slate-600">{item.badge}</span>
-            <p className="mt-3 min-h-16 text-sm leading-5 text-slate-600">{item.description}</p>
-            <Link href={`/katalog?kategori=${item.categorySlug}`} className="mt-auto flex items-center justify-between rounded-full bg-[var(--palette-primary-soft)] px-4 py-2.5 text-[13px] font-bold text-[var(--palette-primary-dark)] hover:bg-[var(--palette-blue-medium)]">{item.action}<ChevronRight size={15}/></Link>
-          </article>)}
+          {homePillars.map((item) => {
+            return (
+              <article key={item.title} className="flex min-h-[290px] flex-col rounded-[2rem_0.75rem_2rem_0.75rem] bg-white p-5 shadow-sm">
+                <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/9] overflow-hidden rounded-t-[2rem] bg-gradient-to-br from-[var(--palette-green-pale)] via-[var(--palette-sand)] to-[var(--palette-lavender)]">
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </div>
+                <h3 className="text-lg font-extrabold text-slate-900">{item.title}</h3>
+                <span className="mt-2 w-fit rounded bg-[var(--palette-blue-soft)] px-2.5 py-1.5 text-xs text-slate-600">{item.badge}</span>
+                <p className="mt-3 min-h-16 text-sm leading-5 text-slate-600">{item.description}</p>
+                <Link href={`/katalog?kategori=${item.categorySlug}`} className="mt-auto flex items-center justify-between rounded-full bg-[var(--palette-primary-soft)] px-4 py-2.5 text-[13px] font-bold text-[var(--palette-primary-dark)] hover:bg-[var(--palette-blue-medium)]">{item.action}<ChevronRight size={15}/></Link>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
 
-    {selectedHomeOffer && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 sm:p-5" onMouseDown={(event) => event.target === event.currentTarget && setSelectedHomeOffer(null)}>
-      <div role="dialog" aria-modal="true" aria-labelledby="home-offer-title" className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
-          <p className="text-[11px] font-bold uppercase tracking-[.12em] text-slate-500">{selectedHomeOffer.category}<span className="mx-2 text-slate-300">|</span><span className="normal-case tracking-normal">SKU: {selectedHomeOffer.sku}</span></p>
-          <button onClick={() => setSelectedHomeOffer(null)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup detail produk"><X size={16}/></button>
-        </div>
-        <div className="grid gap-5 p-5 md:grid-cols-[1fr_1fr]">
-          <div className="relative min-h-[205px] overflow-hidden rounded-md bg-[var(--palette-primary-pale)]">
-            {selectedHomeOffer.image && <img src={selectedHomeOffer.image} alt={selectedHomeOffer.title} className="absolute inset-0 h-full w-full object-cover"/>}
-          </div>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[var(--palette-primary)]">{selectedHomeOffer.category}</p>
-            <h2 id="home-offer-title" className="mt-1.5 text-xl font-black leading-tight text-slate-900">{selectedHomeOffer.title}</h2>
-            <div className="mt-2 flex items-end gap-1.5"><b className="text-2xl font-black text-[var(--palette-primary)]">{selectedHomeOffer.price}</b>{selectedHomeOffer.unit && <span className="pb-1 text-[11px] text-slate-500">{selectedHomeOffer.unit}</span>}</div>
-            <p className="mt-3 text-[13px] leading-5 text-slate-600">{selectedHomeOffer.description}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><span className="inline-flex items-center rounded-md bg-[var(--palette-primary-pale)] px-2 py-1.5 text-[11px] font-bold text-slate-700">Pengadaan B2B</span></div>
-          </div>
-        </div>
-        <div className="px-5 pb-5">
-          <div className="rounded-lg border border-slate-100 p-3.5">
-            <h3 className="flex items-center gap-2 text-[13px] font-black text-slate-900"><span className="flex h-5 w-5 items-center justify-center rounded bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><BadgeCheck size={12}/></span>Informasi Produk</h3>
-            <div className="mt-3 grid gap-2 text-[12px] sm:grid-cols-2">
-              <div><span className="block text-slate-400">Kategori</span><b className="mt-0.5 block text-slate-700">{selectedHomeOffer.category}</b></div>
-              <div><span className="block text-slate-400">SKU</span><b className="mt-0.5 block text-slate-700">{selectedHomeOffer.sku}</b></div>
-              {selectedHomeOffer.details.map((detail) => <p key={detail} className="flex gap-1.5 text-slate-600"><BadgeCheck size={12} className="shrink-0 text-[var(--palette-primary)]"/>{detail}</p>)}
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <button onClick={(event) => { onAddOffer(selectedHomeOffer, event.currentTarget); setSelectedHomeOffer(null); onOpenCart(); }} className="flex h-9 items-center justify-center gap-2 rounded-md border border-slate-200 px-4 text-[12px] font-bold text-slate-700 hover:bg-slate-50"><ShoppingCart size={14}/>Tambah ke keranjang</button>
-            <a href={whatsappHref.startsWith("https://") ? `${whatsappHref}?text=${encodeURIComponent(`Halo ${instanceName}, saya ingin informasi mengenai ${selectedHomeOffer.title} (${selectedHomeOffer.sku}).`)}` : "/#kontak"} target={whatsappHref.startsWith("https://") ? "_blank" : undefined} rel={whatsappHref.startsWith("https://") ? "noreferrer" : undefined} className="flex h-9 items-center justify-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-4 text-[12px] font-bold text-white hover:bg-[var(--palette-primary-hover)]"><MessageCircle size={14}/>Tanya via WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </div>}
   </>;
 }
