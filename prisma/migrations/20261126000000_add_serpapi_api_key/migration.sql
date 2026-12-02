@@ -1,0 +1,1 @@
+ALTER TABLE pengaturan_katalog ADD COLUMN serpapi_api_key TEXT NULL;
