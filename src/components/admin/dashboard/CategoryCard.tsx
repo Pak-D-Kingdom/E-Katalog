@@ -9,6 +9,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import type { Category, Subcategory } from "@/lib/types";
 import { api, slugify } from "@/lib/types";
 
@@ -310,116 +311,126 @@ export default function CategoryCard({
       )}
 
       {/* Subcategory Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-admin-primary/50 p-3 sm:p-6"
-          onMouseDown={(event) =>
-            event.target === event.currentTarget && !saving && setModalOpen(false)
-          }
-        >
-          <section className="w-full max-w-md rounded-2xl bg-admin-surface p-5 shadow-xl sm:p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-black text-admin-text">
-                  {editingSubcategory
-                    ? "Edit subkategori"
-                    : "Tambah subkategori"}
-                </h2>
+      {modalOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`subcategory-modal-title-${category.id}`}
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-admin-primary/50 p-3 sm:p-6"
+            onMouseDown={(event) =>
+              event.target === event.currentTarget &&
+              !saving &&
+              setModalOpen(false)
+            }
+          >
+            <section className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-admin-surface p-5 shadow-xl sm:max-h-[calc(100dvh-3rem)] sm:p-6">
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <h2
+                    id={`subcategory-modal-title-${category.id}`}
+                    className="text-lg font-black text-admin-text"
+                  >
+                    {editingSubcategory
+                      ? "Edit subkategori"
+                      : "Tambah subkategori"}
+                  </h2>
 
-                <p className="mt-1 text-xs text-admin-text-muted">
-                  Kategori: {category.nama_kategori}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                disabled={saving}
-                aria-label="Tutup"
-                className="rounded-lg p-2 text-admin-text-muted hover:bg-admin-neutral"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={submitSubcategory} className="space-y-4">
-              <div>
-                <label htmlFor={`subcategory-name-${category.id}`} className="label">
-                  Nama subkategori
-                </label>
-
-                <input
-                  id={`subcategory-name-${category.id}`}
-                  required
-                  maxLength={120}
-                  className="field"
-                  placeholder="Contoh: Tepung"
-                  value={form.nama_subkategori}
-                  onChange={(event) =>
-                    changeSubcategoryName(event.target.value)
-                  }
-                />
-              </div>
-
-              <div>
-                <label htmlFor={`subcategory-slug-${category.id}`} className="label">
-                  Slug
-                </label>
-
-                <input
-                  id={`subcategory-slug-${category.id}`}
-                  required
-                  pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                  className="field"
-                  value={form.slug}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      slug: event.target.value,
-                    }))
-                  }
-                />
-
-                <p className="mt-1 text-[10px] text-admin-text-muted">
-                  Slug otomatis dibuat dari nama, tetapi masih dapat diubah.
-                </p>
-              </div>
-
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
-                >
-                  {error}
+                  <p className="mt-1 text-xs text-admin-text-muted">
+                    Kategori: {category.nama_kategori}
+                  </p>
                 </div>
-              )}
 
-              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="rounded-lg border border-admin-border bg-admin-surface px-4 py-2.5 text-sm font-bold text-admin-text transition hover:bg-admin-primary-soft"
+                  aria-label="Tutup"
+                  className="rounded-lg p-2 text-admin-text-muted hover:bg-admin-neutral-muted disabled:opacity-50"
                 >
-                  Batal
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-lg bg-admin-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {saving
-                    ? "Menyimpan..."
-                    : editingSubcategory
-                      ? "Simpan perubahan"
-                      : "Simpan subkategori"}
+                  <X size={18} />
                 </button>
               </div>
-            </form>
-          </section>
-        </div>
-      )}
+
+              <form onSubmit={submitSubcategory} className="space-y-4">
+                <div>
+                  <label htmlFor={`subcategory-name-${category.id}`} className="label">
+                    Nama subkategori
+                  </label>
+
+                  <input
+                    id={`subcategory-name-${category.id}`}
+                    required
+                    maxLength={120}
+                    className="field"
+                    placeholder="Contoh: Tepung"
+                    value={form.nama_subkategori}
+                    onChange={(event) =>
+                      changeSubcategoryName(event.target.value)
+                    }
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor={`subcategory-slug-${category.id}`} className="label">
+                    Slug
+                  </label>
+
+                  <input
+                    id={`subcategory-slug-${category.id}`}
+                    required
+                    pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                    className="field"
+                    value={form.slug}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        slug: event.target.value,
+                      }))
+                    }
+                  />
+
+                  <p className="mt-1 text-[10px] text-admin-text-muted">
+                    Slug otomatis dibuat dari nama, tetapi masih dapat diubah.
+                  </p>
+                </div>
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    disabled={saving}
+                    className="rounded-lg border border-admin-border bg-admin-surface px-4 py-2.5 text-sm font-bold text-admin-text transition hover:bg-admin-primary-soft"
+                  >
+                    Batal
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-lg bg-admin-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {saving
+                      ? "Menyimpan..."
+                      : editingSubcategory
+                        ? "Simpan perubahan"
+                        : "Simpan subkategori"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>,
+          document.body
+        )}
     </article>
   );
 }

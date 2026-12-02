@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, ChevronDown, MapPin, Menu, MessageCircle, Minus, Plus, ShoppingBag, ShoppingCart, Trash2, Utensils, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronDown, Mail, MapPin, Menu, MessageCircle, Minus, Plus, ShoppingBag, ShoppingCart, Trash2, Utensils, X } from "lucide-react";
 import { api, formatProductPrice, hargaRentang, hargaSatuan, rupiah, } from "@/lib/types";
 import type { Category, Product, Subcategory } from "@/lib/types";
 import Link from "next/link";
@@ -26,7 +26,7 @@ const hiddenNavCategoryNames = new Set(["kudapan sehat", "paket makan siang"]);
 function getCartLineSubtotal(product: Product, quantity: number) {
   const range = hargaRentang(product);
   if (range) {
-    return `${rupiah(range.min * quantity)} â€“ ${rupiah(range.max * quantity)}`;
+    return `${rupiah(range.min * quantity)} – ${rupiah(range.max * quantity)}`;
   }
 
   const price = hargaSatuan(product);
@@ -223,7 +223,7 @@ export default function PublicCatalog({
     { min: 0, max: 0, hasRange: false }
   );
   const cartTotalLabel = cartEstimate.hasRange
-    ? `${rupiah(cartEstimate.min)} â€“ ${rupiah(cartEstimate.max)}`
+    ? `${rupiah(cartEstimate.min)} – ${rupiah(cartEstimate.max)}`
     : rupiah(cartEstimate.min);
   const homeItemCount = homeCart.reduce((sum, item) => sum + item.quantity, 0);
   const homeTotal = homeCart.reduce((sum, item) => sum + item.offer.priceValue * item.quantity, 0);
@@ -805,11 +805,25 @@ export default function PublicCatalog({
               />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-5">Penyedia solusi terintegrasi pengadaan perlengkapan dapur komersial, bahan baku horeca, sertifikasi kelayakan, dan servis preventif untuk industri perhotelan dan kuliner nasional.</p>
-            <div className="mt-3 flex gap-2 text-xs"><span className="rounded bg-white/10 px-2 py-1 text-slate-100">â—‰ ISO 9001:2015</span><span className="rounded bg-white/10 px-2 py-1 text-slate-100">â—ˆ HACCP Compliant</span></div>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-1 text-slate-100"><BadgeCheck size={13} aria-hidden="true" /> ISO 9001:2015</span>
+              <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-1 text-slate-100"><BadgeCheck size={13} aria-hidden="true" /> HACCP Compliant</span>
+            </div>
           </div>
           <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">NAVIGASI CEPAT</h3><div className="mt-3 flex flex-col gap-2 text-sm"><Link href="/" className={footerHoverClass}>Home Utama</Link><Link href="/katalog" className={footerHoverClass}>Katalog Peralatan</Link><a href={whatsappHref} target="_blank" rel="noreferrer" className={footerHoverClass}>Hubungi Tim B2B</a><Link href="/admin/login" className={footerHoverClass}>Portal Operasional Admin</Link></div></div>
           <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">KATEGORI PASOKAN</h3><div className="mt-3 flex flex-col gap-2 text-sm"><a href={whatsappHref} className={footerHoverClass}>Bahan Baku</a><a href={whatsappHref} className={footerHoverClass}>Perizinan</a><a href={whatsappHref} className={footerHoverClass}>Perawatan</a><a href={whatsappHref} className={footerHoverClass}>Peralatan</a></div></div>
-          <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">HEAD OFFICE</h3><div className="mt-3 space-y-2 text-sm"><p className="flex gap-2"><MapPin size={15} className={`mt-0.5 shrink-0 ${footerAccentClass}`} />{settings?.alamat?.trim() || "Alamat belum diatur"}</p>{whatsappNumber ? <a href={`tel:+${whatsappNumber}`} className={`flex gap-2 ${footerHoverClass}`}><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`}/>+{whatsappNumber}</a> : <p className="flex gap-2"><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`}/>Nomor WhatsApp belum diatur</p>}{settings?.email?.trim() ? <a href={`mailto:${settings.email.trim()}`} className={footerHoverClass}>âœ‰ {settings.email.trim()}</a> : <p className="flex gap-2">âœ‰ Email belum diatur</p>}</div></div>
+          <div>
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">HEAD OFFICE</h3>
+            <div className="mt-3 space-y-2 text-sm">
+              <p className="flex gap-2"><MapPin size={15} className={`mt-0.5 shrink-0 ${footerAccentClass}`} />{settings?.alamat?.trim() || "Alamat belum diatur"}</p>
+              {whatsappNumber ? <a href={`tel:+${whatsappNumber}`} className={`flex gap-2 ${footerHoverClass}`}><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`} />+{whatsappNumber}</a> : <p className="flex gap-2"><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`} />Nomor WhatsApp belum diatur</p>}
+              {settings?.email?.trim() ? (
+                <a href={`mailto:${settings.email.trim()}`} className={`flex items-center gap-2 ${footerHoverClass}`}><Mail size={15} className={footerAccentClass} />{settings.email.trim()}</a>
+              ) : (
+                <p className="flex items-center gap-2"><Mail size={15} className={footerAccentClass} />Email belum diatur</p>
+              )}
+            </div>
+          </div>
         </div>
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-between gap-2 border-t border-white/60 pt-4 text-xs text-white/95 sm:flex-row"><span>{settings?.hak_cipta?.trim() || "Teks hak cipta belum diatur"}</span><span className="flex gap-4"><a href="#kontak" className={footerHoverClass}>Kebijakan Privasi B2B</a><a href="#kontak" className={footerHoverClass}>Syarat & Ketentuan</a></span></div>
       </footer>
@@ -853,7 +867,7 @@ export default function PublicCatalog({
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><ShoppingCart size={18} /></span>
-              <div><h2 className="text-base font-black text-slate-900">Keranjang Permintaan Penawaran</h2><p className="mt-0.5 text-[11px] text-slate-500">{homeItemCount} item <span className="mx-1">â€¢</span> {instanceName} B2B</p></div>
+              <div><h2 className="text-base font-black text-slate-900">Keranjang Permintaan Penawaran</h2><p className="mt-0.5 text-[11px] text-slate-500">{homeItemCount} item <span className="mx-1">•</span> {instanceName} B2B</p></div>
             </div>
             <button onClick={() => setCartOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup keranjang"><X size={17} /></button>
           </div>
@@ -917,7 +931,7 @@ export default function PublicCatalog({
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><ShoppingCart size={18} /></span>
-              <div><h2 className="text-base font-black text-slate-900">Keranjang</h2><p className="mt-0.5 text-[11px] text-slate-500">{itemCount} item <span className="mx-1">â€¢</span> E-Katalog MBG <span className="mx-1">â€¢</span> Respon cepat</p></div>
+              <div><h2 className="text-base font-black text-slate-900">Keranjang</h2><p className="mt-0.5 text-[11px] text-slate-500">{itemCount} item <span className="mx-1">•</span> E-Katalog MBG <span className="mx-1">•</span> Respon cepat</p></div>
             </div>
             {cart.length === 0 && <button onClick={() => setCartOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup keranjang"><X size={17} /></button>}
           </div>

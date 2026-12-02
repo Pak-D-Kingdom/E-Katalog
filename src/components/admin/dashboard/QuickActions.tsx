@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
   PlusCircle,
@@ -124,25 +125,23 @@ export default function QuickActions({
 </ActionTooltip>
 
 <ActionTooltip text="Tambahkan produk baru dari file .xlsx, .xls, atau .csv berdasarkan SKU. SKU yang sudah terdaftar akan dilewati.">
-  <button
-    type="button"
-    onClick={() => document.getElementById("import-produk-baru")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+  <Link
+    href="/admin/dashboard/produk/import?mode=baru#import-produk-baru"
     className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-admin-secondary text-white hover:bg-admin-secondary-hover`}
   >
     <FileSpreadsheet size={19} />
     <span>Import Produk Baru</span>
-  </button>
+  </Link>
 </ActionTooltip>
 
 <ActionTooltip text="Perbarui data produk dari file berdasarkan SKU. Nama dan SKU tidak diubah; SKU yang tidak ditemukan dilewati.">
-  <button
-    type="button"
-    onClick={() => document.getElementById("import-update-data")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+  <Link
+    href="/admin/dashboard/produk/import?mode=update#import-update-data"
     className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-admin-tertiary text-white hover:bg-admin-tertiary-hover`}
   >
     <FileSpreadsheet size={19} />
     <span>Import Update Data</span>
-  </button>
+  </Link>
 </ActionTooltip>
 
 <ActionTooltip text="Unduh data katalog berdasarkan kategori dalam format CSV, Excel, atau PDF.">
@@ -169,20 +168,20 @@ export default function QuickActions({
 
       {children}
 
-      {showExport && (
+      {showExport && createPortal(
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-admin-primary/45 p-3 backdrop-blur-[1px] sm:p-6"
+          className="admin-area fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-admin-primary/45 p-3 backdrop-blur-[1px] sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Export data katalog"
+          aria-labelledby="export-dialog-title"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setShowExport(false);
           }}
         >
-          <div className="w-full max-w-lg rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-2xl sm:p-6">
+          <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-bold text-admin-text">
+                <h3 id="export-dialog-title" className="text-lg font-bold text-admin-text">
                   Pengaturan Export Katalog
                 </h3>
                 <p className="mt-1 text-xs text-admin-text-muted">
@@ -265,7 +264,8 @@ export default function QuickActions({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

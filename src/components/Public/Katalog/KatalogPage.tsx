@@ -468,7 +468,7 @@ function KatalogPage({
       </div>
       <div className="flex flex-wrap items-center justify-start gap-2">
         <select value={subcategoryFilter} onChange={(event) => setSubcategoryFilter(event.target.value)} className="h-9 w-[210px] max-w-full min-w-0 rounded-md border-0 bg-[var(--palette-primary-pale)] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[var(--palette-primary)]/20"><option value="all">Subkategori: Semua</option>{subcategories.map((subcategory) => <option key={subcategory} value={subcategory}>{subcategory}</option>)}</select>
-        <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} className="h-9 w-[160px] max-w-full min-w-0 rounded-md border-0 bg-[var(--palette-primary-pale)] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[var(--palette-primary)]/20"><option value="all">Harga</option><option value="under-1m">Di bawah Rp 1 juta</option><option value="1m-5m">Rp 1â€“5 juta</option><option value="5m-15m">Rp 5â€“15 juta</option><option value="over-15m">Di atas Rp 15 juta</option></select>
+        <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} className="h-9 w-[160px] max-w-full min-w-0 rounded-md border-0 bg-[var(--palette-primary-pale)] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[var(--palette-primary)]/20"><option value="all">Harga</option><option value="under-1m">Di bawah Rp 1 juta</option><option value="1m-5m">Rp 1–5 juta</option><option value="5m-15m">Rp 5–15 juta</option><option value="over-15m">Di atas Rp 15 juta</option></select>
       </div>
         </div>
       <div id="daftar-produk" className="mb-3 mt-4 scroll-mt-24 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -489,7 +489,7 @@ function KatalogPage({
           </button>
         </div>
       </div>
-      {requestedCategoryMissing && <div role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Kategori â€œ{requestedCategory?.replace(/-/g, " ")}â€ belum ditemukan. Tambahkan kategori ini melalui dashboard admin atau pilih kategori lain.</div>}
+      {requestedCategoryMissing && <div role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Kategori {requestedCategory?.replace(/-/g, " ")} belum ditemukan. Tambahkan kategori ini melalui dashboard admin atau pilih kategori lain.</div>}
       {error && <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-base text-red-700">Katalog tidak dapat dimuat: {error}</div>}
       {loading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <div key={n} className="aspect-[.8/1] animate-pulse rounded-lg bg-[var(--palette-primary-pale)]" />)}</div> :
         visible.length ? <>
@@ -499,7 +499,7 @@ function KatalogPage({
             <div className="flex w-full max-w-full items-center justify-center gap-1 overflow-x-auto px-1 sm:w-auto sm:justify-end" aria-label={`Halaman ${page} dari ${totalPages}`}>
               <button type="button" onClick={() => setCurrentPage(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--palette-primary-pale)] text-[var(--palette-primary-dark)] transition hover:bg-[var(--palette-blue-light)] disabled:cursor-not-allowed disabled:text-slate-400"><ChevronLeft size={15} /></button>
               {paginationItems.map((item, index) => item === "ellipsis" ? (
-                <span key={`ellipsis-${index}`} aria-hidden="true" className="flex h-9 min-w-5 shrink-0 items-center justify-center text-xs text-slate-500">â€¦</span>
+                <span key={`ellipsis-${index}`} aria-hidden="true" className="flex h-9 min-w-5 shrink-0 items-center justify-center text-xs text-slate-500">…</span>
               ) : (
                 <button key={item} type="button" onClick={() => setCurrentPage(item)} aria-label={`Halaman ${item}`} aria-current={page === item ? "page" : undefined} className={`h-9 min-w-9 shrink-0 rounded-md px-2 text-xs font-bold transition ${page === item ? "bg-[var(--palette-primary)] text-white shadow-sm" : "bg-[var(--palette-blue-soft)] text-[var(--palette-ink)] hover:bg-[var(--palette-blue-wash)]"}`}>{item}</button>
               ))}
@@ -507,7 +507,7 @@ function KatalogPage({
             </div>
           </nav>}
         </> :
-          <div className="mt-4 rounded-xl bg-white py-16 text-center"><div className="text-4xl">âŒ•</div><h2 className="mt-3 font-bold text-slate-800">{error ? "Katalog belum dapat ditampilkan" : b2bProducts.length === 0 ? "Belum ada produk di katalog" : "Produk tidak ditemukan"}</h2><p className="mt-1 text-base text-slate-500">{error ? "Periksa koneksi database, lalu muat ulang halaman." : b2bProducts.length === 0 ? "Tambahkan produk melalui dashboard admin atau jalankan npm run db:seed untuk data contoh." : "Sesuaikan kata kunci atau filter untuk melihat produk lainnya."}</p></div>}
+          <div className="mt-4 rounded-xl bg-white py-16 text-center"><Search size={36} className="mx-auto text-slate-400" aria-hidden="true" /><h2 className="mt-3 font-bold text-slate-800">{error ? "Katalog belum dapat ditampilkan" : b2bProducts.length === 0 ? "Belum ada produk di katalog" : "Produk tidak ditemukan"}</h2><p className="mt-1 text-base text-slate-500">{error ? "Periksa koneksi database, lalu muat ulang halaman." : b2bProducts.length === 0 ? "Tambahkan produk melalui dashboard admin atau jalankan npm run db:seed untuk data contoh." : "Sesuaikan kata kunci atau filter untuk melihat produk lainnya."}</p></div>}
       </div>
     </section>
 
@@ -587,7 +587,7 @@ function KatalogPage({
             <h3 className="flex items-center gap-2 text-[13px] font-black text-slate-900"><span className="flex h-5 w-5 items-center justify-center rounded bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><BadgeCheck size={12} /></span>Informasi Produk</h3>
             <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 text-[11px] min-[360px]:grid-cols-2">
               <div><span className="block text-slate-400">Kategori</span><b className="mt-0.5 block text-slate-700">{selected.kategori?.nama_kategori || "Belum dikategorikan"}</b></div>
-              <div><span className="block text-slate-400">Subkategori</span><b className="mt-0.5 block text-slate-700">{selected.subkategori?.nama_subkategori || "â€”"}</b></div>
+              <div><span className="block text-slate-400">Subkategori</span><b className="mt-0.5 block text-slate-700">{selected.subkategori?.nama_subkategori || "—"}</b></div>
               <div><span className="block text-slate-400">Satuan</span><b className="mt-0.5 block text-slate-700">{selected.satuan}</b></div>
             </div>
           </div>

@@ -125,6 +125,14 @@ export default function Sidebar({
                                 pathname === "/admin/dashboard/riwayat-harga") ||
                             (item.href !== "/admin/dashboard" &&
                                 pathname.startsWith(item.href));
+                        const productLink = item.href === "/admin/dashboard/produk";
+                        const itemClass = active
+                            ? productLink
+                                ? "bg-admin-primary-soft text-black"
+                                : "bg-admin-primary text-white"
+                            : productLink
+                                ? "text-black hover:bg-admin-surface"
+                                : "text-admin-primary hover:bg-admin-surface";
 
                         return (
                             <Link
@@ -135,10 +143,7 @@ export default function Sidebar({
                                 className={`flex h-9 items-center rounded-md text-[12px] font-semibold transition-colors ${collapsed
                                     ? "lg:justify-center lg:px-0"
                                     : "gap-3 px-3"
-                                    } ${active
-                                        ? "bg-admin-primary text-white"
-                                        : "text-admin-primary hover:bg-admin-surface"
-                                    }`}
+                                    } ${itemClass}`}
                             >
                                 <Icon size={17} />
                                 {!collapsed && <span>{item.title}</span>}

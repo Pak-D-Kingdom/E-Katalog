@@ -66,7 +66,10 @@ export default function ProductImportCard({
   }
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:p-6">
+    <section
+      id={mode === "baru" ? "import-produk-baru" : "import-update-data"}
+      className="scroll-mt-28 flex flex-col gap-5 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:p-6"
+    >
       <div className="flex min-w-0 items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-admin-primary-soft text-admin-text"><FileSpreadsheet size={21} /></div>
         <div>

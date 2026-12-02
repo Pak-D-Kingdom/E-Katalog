@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeftRight, FileSpreadsheet, History, Package } from "lucide-react";
 
 type ProductManagementNavProps = {
-  active?: "products" | "history" | "import";
+  active?: "products" | "history" | "import" | "update";
   productCount?: number;
 };
 
@@ -40,7 +40,7 @@ export default function ProductManagementNav({
       </Link>
 
       <Link
-        href="/admin/dashboard/produk/import"
+        href="/admin/dashboard/produk/import?mode=baru#import-produk-baru"
         aria-current={selected === "import" ? "page" : undefined}
         className={`${baseClass} ${selected === "import" ? activeClass : idleClass}`}
       >
@@ -50,9 +50,9 @@ export default function ProductManagementNav({
       </Link>
 
       <Link
-        href="/admin/dashboard/produk/import"
-        aria-current={selected === "import" ? "page" : undefined}
-        className={`${baseClass} ${selected === "import" ? activeClass : idleClass}`}
+        href="/admin/dashboard/produk/import?mode=update#import-update-data"
+        aria-current={selected === "update" ? "page" : undefined}
+        className={`${baseClass} ${selected === "update" ? activeClass : idleClass}`}
       >
         <ArrowLeftRight size={18} className={iconClass} />
         Import Update Data{" "}

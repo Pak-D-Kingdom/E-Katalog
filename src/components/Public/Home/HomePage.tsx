@@ -156,12 +156,11 @@ function HomeHeroSlider({
       role="region"
       aria-label={`Sorotan katalog ${instanceName}`}
       aria-roledescription="carousel"
-      className="relative mx-auto aspect-[16/7] w-full max-w-[1600px] overflow-hidden bg-[var(--palette-page)]"
-      style={{ width: "min(100%, calc((100svh - 80px) * 16 / 7))" }}
+      className="relative mx-auto aspect-[16/7] w-full overflow-hidden bg-[var(--palette-page)]"
     >
       <div
         onTransitionEnd={handleTransitionEnd}
-        className={`flex h-full w-full ${
+        className={`flex h-full w-full flex-nowrap ${
           transitionEnabled ? "transition-transform duration-700 ease-in-out" : "transition-none"
         }`}
         style={{ transform: `translateX(-${slidePosition * 100}%)` }}
@@ -174,7 +173,7 @@ function HomeHeroSlider({
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} dari ${homeSlides.length}`}
-              className="relative h-full w-full shrink-0"
+              className="relative h-full min-w-0 basis-full shrink-0"
             >
               <img
                 src={slide}
