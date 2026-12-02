@@ -6,9 +6,8 @@ import {
   hasPriceChanged,
 } from "@/lib/pricing";
 import { LEGACY_DEFAULT_PRODUCT_DESCRIPTION } from "@/lib/types";
+import { isImageReachable } from "@/lib/image-url";
 import * as XLSX from "xlsx";
-import { access } from "node:fs/promises";
-import path from "node:path";
 
 export const dynamic = "force-dynamic";
 
@@ -249,60 +248,6 @@ function generateSku(
   usedSkus.add(candidate.toLowerCase());
 
   return candidate;
-}
-
-const imageReachabilityCache = new Map<string, boolean>();
-
-async function isImageReachable(url: string): Promise<boolean> {
-  const cached = imageReachabilityCache.get(url);
-  if (cached !== undefined) return cached;
-
-  let ok = false;
-
-  if (url.startsWith("/")) {
-    try {
-      const { access } = require("node:fs/promises");
-      const pathMod = require("node:path");
-      await access(pathMod.join(process.cwd(), "public", url.replace(/^\/+/, "")));
-      ok = true;
-    } catch {
-      ok = false;
-    }
-  } else {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      let res = await fetch(url, {
-        method: "GET",
-        headers: { Range: "bytes=0-0" },
-        signal: controller.signal,
-        cache: "no-store",
-      });
-
-      if (res.status === 405 || res.status === 501 || res.status === 416) {
-        res = await fetch(url, {
-          method: "GET",
-          signal: controller.signal,
-          cache: "no-store",
-        });
-      }
-
-      if (res.ok) {
-        const contentType = (res.headers.get("content-type") || "").toLowerCase();
-        ok =
-          !contentType ||
-          contentType.startsWith("image/") ||
-          contentType.includes("octet-stream");
-      }
-    } catch {
-      ok = false;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  imageReachabilityCache.set(url, ok);
-  return ok;
 }
 
 export async function POST(request: Request) {

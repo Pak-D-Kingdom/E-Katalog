@@ -13,6 +13,7 @@ import {
   ChevronRight,
   AlertTriangle,
   Upload,
+  Download,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { api } from "@/lib/types";
@@ -164,11 +165,27 @@ export default function ImageFinderPage() {
   const [savingKey, setSavingKey] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{
-    total: number; updated: number; skipped: number; notFound: number; matchedByLegacySku: number;
+    total: number; updated: number; skipped: number; notFound: number;
+    invalid: number; unreachable: number; matchedByLegacySku: number;
   } | null>(null);
+  const [checkingImages, setCheckingImages] = useState(false);
+  const [brokenIds, setBrokenIds] = useState<number[]>([]);
+  const [exporting, setExporting] = useState(false);
 
   const cancelRef = useRef(false);
   const pausedRef = useRef(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("brokenImageIds");
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        setBrokenIds(parsed.filter((value) => Number.isInteger(value)));
+      }
+    } catch {
+      // Daftar rusak lokal tidak valid; abaikan.
+    }
+  }, []);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -437,7 +454,7 @@ export default function ImageFinderPage() {
     if (items.length > 0) return items;
 
     // CSV: header + rows
-    const lines = trimmed.split(/\\r?\\n/).filter((l) => l.trim());
+    const lines = trimmed.split(/\r?\n/).filter((l) => l.trim());
     if (lines.length >= 2) {
       const header = lines[0].toLowerCase().split(/[;,]/).map((h) => h.trim());
       const kodeIdx = header.findIndex((h) => h === "kode_produk" || h === "kode" || h === "code");
@@ -458,12 +475,16 @@ export default function ImageFinderPage() {
     if (importing) return;
     const items = parseImportItems(importText);
     if (items.length === 0) {
-      Swal.fire("Info", "Tidak ada item yang bisa diparse. Periksa format (SQL/JSON/CSV).", "info");
+      Swal.fire("Info", "Tidak ada item yang bisa diparse. Periksa format (SQL/JSON/CSV/Excel).", "info");
+      return;
+    }
+    if (items.length > 500) {
+      Swal.fire("Terlalu banyak", "Maksimal 500 URL per import. Pecah file menjadi beberapa bagian.", "warning");
       return;
     }
     const confirm = await Swal.fire({
       title: `Import ${items.length} foto URL?`,
-      text: "Produk dicocokkan berdasarkan kode_produk. SKU lama dicocokkan berdasarkan nama dan urutan produk.",
+      text: "Produk dicocokkan berdasarkan kode_produk. Setiap URL dicek dulu; hanya gambar yang bisa dibuka yang menggantikan foto lama.",
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Import",
@@ -475,7 +496,8 @@ export default function ImageFinderPage() {
     setImportResult(null);
     try {
       const res = await api<{
-        total: number; updated: number; skipped: number; notFound: number; matchedByLegacySku: number;
+        total: number; updated: number; skipped: number; notFound: number;
+        invalid: number; unreachable: number; matchedByLegacySku: number;
       }>("/api/image-finder/import-foto-url", {
         method: "POST",
         body: JSON.stringify({ items }),
@@ -484,13 +506,116 @@ export default function ImageFinderPage() {
       await loadSummary();
       Swal.fire(
         "Selesai",
-        `Total ${res.total}: diperbarui ${res.updated}, cocok via SKU lama ${res.matchedByLegacySku}, dilewati ${res.skipped}, tidak ditemukan ${res.notFound}.`,
-        "success"
+        `Total ${res.total}: diperbarui ${res.updated}, cocok via SKU lama ${res.matchedByLegacySku}, dilewati ${res.skipped}, tidak ditemukan ${res.notFound}, URL tidak valid ${res.invalid}, gambar tidak bisa dibuka ${res.unreachable}.`,
+        res.invalid + res.unreachable + res.notFound > 0 ? "warning" : "success"
       );
     } catch (e) {
       Swal.fire("Gagal", e instanceof Error ? e.message : "Import gagal.", "error");
     } finally {
       setImporting(false);
+    }
+  }
+
+  async function handleCheckImages() {
+    if (checkingImages) return;
+    setCheckingImages(true);
+    try {
+      const res = await api<{ total: number; checked: number; broken: number[] }>(
+        "/api/produk/check-images",
+        { method: "POST" }
+      );
+      setBrokenIds(res.broken);
+      window.localStorage.setItem("brokenImageIds", JSON.stringify(res.broken));
+      Swal.fire(
+        "Pemeriksaan selesai",
+        `${res.broken.length} dari ${res.total} produk memiliki gambar rusak/tidak tersedia.`,
+        res.broken.length > 0 ? "warning" : "success"
+      );
+    } catch (e) {
+      Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal mengecek gambar.", "error");
+    } finally {
+      setCheckingImages(false);
+    }
+  }
+
+  async function handleExport() {
+    if (exporting) return;
+
+    if (brokenIds.length === 0) {
+      const proceed = await Swal.fire({
+        title: "Belum cek gambar rusak",
+        text: "Jalankan Cek Gambar Rusak dulu agar produk bergambar rusak ikut ter-export.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Cek sekarang",
+        cancelButtonText: "Export tanpa cek",
+        reverseButtons: true,
+      });
+      if (proceed.isConfirmed) {
+        await handleCheckImages();
+        return;
+      }
+    }
+
+    setExporting(true);
+    try {
+      const params = new URLSearchParams();
+      if (brokenIds.length > 0) params.set("ids", brokenIds.join(","));
+      const data = await api<{
+        total: number;
+        rows: {
+          kode_produk: string;
+          nama_produk: string;
+          kategori: string;
+          subkategori: string;
+          satuan: string;
+          status: string;
+          foto_url_lama: string;
+          foto_url: string;
+        }[];
+      }>(`/api/image-finder/export-candidates?${params.toString()}`);
+
+      if (data.rows.length === 0) {
+        Swal.fire("Info", "Tidak ada produk tanpa foto atau gambar rusak.", "info");
+        return;
+      }
+
+      const XLSX = await import("xlsx");
+      const sheet = XLSX.utils.json_to_sheet(data.rows, {
+        header: [
+          "kode_produk",
+          "nama_produk",
+          "kategori",
+          "subkategori",
+          "satuan",
+          "status",
+          "foto_url_lama",
+          "foto_url",
+        ],
+      });
+      sheet["!cols"] = [
+        { wch: 22 },
+        { wch: 48 },
+        { wch: 18 },
+        { wch: 18 },
+        { wch: 10 },
+        { wch: 12 },
+        { wch: 50 },
+        { wch: 50 },
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, "Produk");
+      XLSX.writeFile(workbook, "produk-gambar-perlu-diperbaiki.xlsx");
+
+      Swal.fire(
+        "Selesai",
+        `${data.total} produk diekspor. Isi kolom foto_url lalu import kembali file yang sama.`,
+        "success"
+      );
+    } catch (e) {
+      Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal membuat file export.", "error");
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -916,22 +1041,84 @@ export default function ImageFinderPage() {
         </p>
       </section>
 
+      {/* Export produk tanpa/rusak gambar */}
+      <section className="rounded-xl border border-[#E5EAF3] bg-white p-5">
+        <h2 className="text-sm font-bold text-[#172B4D]">Export Produk Tanpa / Rusak Gambar</h2>
+        <p className="mt-2 text-xs text-[#64748B]">
+          Kumpulkan produk yang belum punya foto atau fotonya tidak bisa dibuka. Isi kolom <b>foto_url</b> di file Excel,
+          lalu import kembali lewat section Import Foto URL di bawah.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg bg-[#F2F5FC] p-3">
+            <p className="text-[11px] text-[#64748B]">Tanpa foto</p>
+            <p className="text-lg font-black text-[#172B4D]">{summary?.withoutPhoto ?? 0}</p>
+          </div>
+          <div className="rounded-lg bg-[#F2F5FC] p-3">
+            <p className="text-[11px] text-[#64748B]">Gambar rusak</p>
+            <p className="text-lg font-black text-[#A83D00]">{brokenIds.length}</p>
+          </div>
+          <div className="rounded-lg bg-[#F2F5FC] p-3">
+            <p className="text-[11px] text-[#64748B]">Total kandidat</p>
+            <p className="text-lg font-black text-[#172B4D]">
+              {(summary?.withoutPhoto ?? 0) + brokenIds.length}
+            </p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            onClick={() => void handleCheckImages()}
+            disabled={checkingImages}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#E5EAF3] bg-white px-4 py-2 text-sm font-bold text-[#172B4D] hover:bg-[#F4F6FA] disabled:opacity-50"
+          >
+            <RefreshCw size={16} /> {checkingImages ? "Mengecek gambar..." : "Cek Gambar Rusak"}
+          </button>
+          <button
+            onClick={() => void handleExport()}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#A83D00] px-4 py-2 text-sm font-bold text-white hover:bg-[#873100] disabled:opacity-50"
+          >
+            <Download size={16} /> {exporting ? "Menyiapkan file..." : "Export Excel"}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-[#64748B]">
+          Hasil cek disimpan di browser ini (sama dengan halaman Produk). Setelah import berhasil, jalankan cek ulang
+          agar daftar gambar rusak ter-update.
+        </p>
+      </section>
+
       {/* Import Foto URL */}
       <section className="rounded-xl border border-admin-border bg-admin-surface p-5">
-        <h2 className="text-sm font-bold text-admin-text">Import Foto URL (SQL/JSON/CSV)</h2>
+        <h2 className="text-sm font-bold text-admin-text">Import Foto URL (SQL/JSON/CSV/Excel)</h2>
         <p className="mt-2 text-xs text-admin-text-muted">
-          Tempel isi file atau upload. Format: SQL UPDATE, JSON array, atau CSV (header kode_produk,foto_url). SKU lama berformat PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.
+          Tempel isi file atau upload. Format: SQL UPDATE, JSON array, CSV (header kode_produk,foto_url), atau Excel
+          (.xlsx) hasil Export di atas. Maksimal 500 URL per import. Setiap URL dicek dulu (harus bisa dibuka dan
+          berupa gambar); URL rusak/lookaside dilewati tanpa mengubah foto lama. SKU lama berformat
+          PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-admin-primary px-4 py-2 text-sm font-bold text-white hover:bg-admin-primary-hover">
             <Upload size={16} /> Pilih File
             <input
               type="file"
-              accept=".sql,.json,.csv,.txt"
+              accept=".sql,.json,.csv,.txt,.xlsx,.xls"
               className="hidden"
-              onChange={(e) => {
+              onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                if (/\.(xlsx|xls)$/i.test(file.name)) {
+                  const XLSX = await import("xlsx");
+                  const workbook = XLSX.read(await file.arrayBuffer());
+                  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
+                  const items = rows
+                    .map((row) => ({
+                      kode_produk: String(row.kode_produk ?? row.kode ?? "").trim(),
+                      foto_url: String(row.foto_url ?? row.url ?? "").trim(),
+                    }))
+                    .filter((item) => item.kode_produk && item.foto_url);
+                  setImportText(JSON.stringify(items));
+                  return;
+                }
                 const reader = new FileReader();
                 reader.onload = () => setImportText(String(reader.result ?? ""));
                 reader.readAsText(file);
@@ -939,7 +1126,7 @@ export default function ImageFinderPage() {
             />
           </label>
           <span className="text-xs text-admin-text-muted">
-            Format: .sql, .json, .csv, .txt
+            Format: .sql, .json, .csv, .txt, .xlsx, .xls
           </span>
         </div>
         <textarea
@@ -963,7 +1150,10 @@ export default function ImageFinderPage() {
         </div>
         {importResult && (
           <p className="mt-3 text-xs text-admin-text">
-            Total {importResult.total}: diperbarui {importResult.updated}, cocok via SKU lama {importResult.matchedByLegacySku}, dilewati {importResult.skipped}, tidak ditemukan {importResult.notFound}.
+            Total {importResult.total}: diperbarui {importResult.updated}, cocok via SKU lama{" "}
+            {importResult.matchedByLegacySku}, dilewati {importResult.skipped}, tidak ditemukan{" "}
+            {importResult.notFound}, URL tidak valid {importResult.invalid}, gambar tidak bisa dibuka{" "}
+            {importResult.unreachable}.
           </p>
         )}
       </section>
