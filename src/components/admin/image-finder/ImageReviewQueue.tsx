@@ -256,15 +256,22 @@ export default function ImageReviewQueue() {
           {items.map((item) => {
             const isOpen = openId === item.id;
             const draft = drafts[item.id] ?? "";
+            const draftUrl = draft.trim();
+            const previewUrl = isOpen && /^https?:\/\//i.test(draftUrl) ? draftUrl : item.foto_url;
             return (
               <article key={item.id} className="flex min-w-0 flex-col rounded-xl border border-admin-border p-2.5">
                 <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-admin-neutral">
-                  {item.foto_url ? (
-                    <SafeImg key={item.foto_url} src={item.foto_url} alt={item.nama_produk} className="h-full w-full object-contain" />
+                  {previewUrl ? (
+                    <SafeImg key={previewUrl} src={previewUrl} alt={item.nama_produk} className="h-full w-full object-contain" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-admin-text-muted">
                       <ImageOff size={26} />
                     </div>
+                  )}
+                  {previewUrl !== item.foto_url && (
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-admin-primary px-2 py-0.5 text-[10px] font-bold text-white">
+                      Preview baru
+                    </span>
                   )}
                 </div>
                 <p className="mt-2 line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-admin-text">{item.nama_produk}</p>
