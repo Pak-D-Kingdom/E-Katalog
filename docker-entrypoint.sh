@@ -26,7 +26,16 @@ if [ -n "$DATABASE_URL" ]; then
 
   if [ $COUNT -lt $MAX_RETRIES ]; then
     if [ "$AUTO_MIGRATE" != "false" ]; then
-      npx prisma migrate deploy || npx prisma db push --skip-generate || true
+      echo "[schema] menjalankan migrate deploy..."
+      npx prisma migrate deploy || echo "[schema] migrate deploy gagal, lanjut db push."
+      echo "[schema] menyelaraskan skema (db push)..."
+      npx prisma db push --skip-generate || echo "[schema] db push gagal, lanjut ensure-schema."
+    fi
+
+    # Jaring pengaman: pastikan kolom yang belum punya file migrasi tetap dibuat.
+    if [ -f "./prisma/ensure-schema.sql" ]; then
+      echo "[schema] memastikan kolom wajib ada..."
+      npx prisma db execute --file ./prisma/ensure-schema.sql --schema ./prisma/schema.prisma || echo "[schema] ensure-schema gagal."
     fi
 
     if [ "$AUTO_SEED" = "true" ]; then
