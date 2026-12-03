@@ -55,6 +55,7 @@ model produk {
   stok                    Int?                      @db.UnsignedInt
   satuan                  String                    @default("porsi") @db.VarChar(40)
   foto_url                String?                   @db.Text
+  foto_dicek_pada         DateTime?
   tersedia                Boolean                   @default(true)
   dibuat_pada             DateTime                  @default(now())
   diperbarui_pada         DateTime                  @updatedAt
