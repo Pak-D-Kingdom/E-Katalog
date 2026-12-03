@@ -19,6 +19,7 @@ import {
 import Swal from "sweetalert2";
 import { api } from "@/lib/types";
 import ResetSearchButton from "@/components/admin/ResetSearchButton";
+import ImageReviewQueue from "@/components/admin/image-finder/ImageReviewQueue";
 
 type Summary = {
   total: number;
@@ -920,6 +921,8 @@ export default function ImageFinderPage() {
           </div>
         ))}
       </section>
+
+      <ImageReviewQueue />
 
       {/* Analisis nama dan status kategori */}
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
