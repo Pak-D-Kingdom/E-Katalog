@@ -41,10 +41,20 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+    const kategoriId = Number(searchParams.get("kategoriId") ?? "");
+    const subkategoriId = Number(searchParams.get("subkategoriId") ?? "");
+
+    const scope = {
+      ...reviewableWhere,
+      ...(Number.isInteger(kategoriId) && kategoriId > 0 ? { kategori_id: kategoriId } : {}),
+      ...(Number.isInteger(subkategoriId) && subkategoriId > 0
+        ? { subkategori_id: subkategoriId }
+        : {}),
+    };
 
     const [items, reviewable, belum] = await Promise.all([
       prisma.produk.findMany({
-        where: { ...reviewableWhere, foto_dicek_pada: null },
+        where: { ...scope, foto_dicek_pada: null },
         select: {
           id: true,
           kode_produk: true,
@@ -66,9 +76,9 @@ export async function GET(request: Request) {
         skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
       }),
-      prisma.produk.count({ where: reviewableWhere }),
+      prisma.produk.count({ where: scope }),
       prisma.produk.count({
-        where: { ...reviewableWhere, foto_dicek_pada: null },
+        where: { ...scope, foto_dicek_pada: null },
       }),
     ]);
 
