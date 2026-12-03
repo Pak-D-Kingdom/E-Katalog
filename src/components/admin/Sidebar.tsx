@@ -76,7 +76,7 @@ export default function Sidebar({
     }, []);
 
     return (
-        <aside ref={sidebarRef} className="flex h-screen w-full flex-col overflow-y-auto border-r border-admin-border bg-admin-neutral lg:overflow-y-hidden">
+        <aside ref={sidebarRef} className="flex h-screen w-full flex-col overflow-y-auto border-r border-admin-border bg-white lg:overflow-y-hidden">
 
             {/* Logo */}
             <div className="relative flex h-[110px] items-center justify-center border-b border-admin-border">
@@ -127,12 +127,10 @@ export default function Sidebar({
                                 pathname.startsWith(item.href));
                         const productLink = item.href === "/admin/dashboard/produk";
                         const itemClass = active
-                            ? productLink
-                                ? "bg-admin-primary-soft text-black"
-                                : "bg-admin-primary text-white"
+                            ? "bg-admin-primary text-white"
                             : productLink
-                                ? "text-black hover:bg-admin-surface"
-                                : "text-admin-primary hover:bg-admin-surface";
+                                ? "text-black hover:bg-admin-primary-soft"
+                                : "text-admin-primary hover:bg-admin-primary-soft";
 
                         return (
                             <Link
