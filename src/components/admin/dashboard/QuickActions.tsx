@@ -124,23 +124,13 @@ export default function QuickActions({
   </Link>
 </ActionTooltip>
 
-<ActionTooltip text="Tambahkan produk baru dari file .xlsx, .xls, atau .csv berdasarkan SKU. SKU yang sudah terdaftar akan dilewati.">
+<ActionTooltip text="Tambahkan produk baru dan perbarui data produk existing dari satu file Excel atau CSV.">
   <Link
-    href="/admin/dashboard/produk/import?mode=baru#import-produk-baru"
+    href="/admin/dashboard/produk/import#import-produk-baru"
     className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-admin-secondary text-white hover:bg-admin-secondary-hover`}
   >
     <FileSpreadsheet size={19} />
-    <span>Import Produk Baru</span>
-  </Link>
-</ActionTooltip>
-
-<ActionTooltip text="Perbarui data produk dari file berdasarkan SKU. Nama dan SKU tidak diubah; SKU yang tidak ditemukan dilewati.">
-  <Link
-    href="/admin/dashboard/produk/import?mode=update#import-update-data"
-    className={`${buttonBase} h-16 w-full flex items-center justify-center gap-2 text-center bg-admin-tertiary text-white hover:bg-admin-tertiary-hover`}
-  >
-    <FileSpreadsheet size={19} />
-    <span>Import Update Data</span>
+    <span>Import Produk &amp; Update Data</span>
   </Link>
 </ActionTooltip>
 

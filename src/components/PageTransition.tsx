@@ -15,8 +15,16 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
+  const hasViewportFixedElements =
+    pathname.startsWith("/admin/dashboard") ||
+    pathname === "/" ||
+    pathname.startsWith("/katalog");
+
   return (
-    <div key={`${pathname}${hash}`} className="page-transition">
+    <div
+      key={`${pathname}${hash}`}
+      className={`page-transition${hasViewportFixedElements ? " page-transition-fixed" : ""}`}
+    >
       {children}
     </div>
   );

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftRight, FileSpreadsheet, History, Package } from "lucide-react";
+import { FileSpreadsheet, History, Package } from "lucide-react";
 
 type ProductManagementNavProps = {
-  active?: "products" | "history" | "import" | "update";
+  active?: "products" | "history" | "import";
   productCount?: number;
 };
 
@@ -40,23 +40,13 @@ export default function ProductManagementNav({
       </Link>
 
       <Link
-        href="/admin/dashboard/produk/import?mode=baru#import-produk-baru"
+        href="/admin/dashboard/produk/import#import-produk-baru"
         aria-current={selected === "import" ? "page" : undefined}
         className={`${baseClass} ${selected === "import" ? activeClass : idleClass}`}
       >
         <FileSpreadsheet size={18} className={iconClass} />
-        Import Produk Baru{" "}
+        Import Produk &amp; Update Data{" "}
         <span className="text-xs text-admin-text-muted">(Excel/CSV)</span>
-      </Link>
-
-      <Link
-        href="/admin/dashboard/produk/import?mode=update#import-update-data"
-        aria-current={selected === "update" ? "page" : undefined}
-        className={`${baseClass} ${selected === "update" ? activeClass : idleClass}`}
-      >
-        <ArrowLeftRight size={18} className={iconClass} />
-        Import Update Data{" "}
-        <span className="text-xs text-admin-text-muted">(Bulk SKU)</span>
       </Link>
 
       <Link
