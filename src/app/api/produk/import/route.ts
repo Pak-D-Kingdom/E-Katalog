@@ -1036,8 +1036,7 @@ export async function POST(request: Request) {
             sheet: actualSheetName,
             baris: barisExcel,
             nama: namaProduk,
-            pesan:
-              'Jenis Harga harus diisi "tetap" atau "rentang".',
+            pesan: `Nilai Jenis Harga "${jenisHargaExcel}" tidak dikenali. Gunakan "tetap" untuk harga satuan atau "rentang" untuk harga minimum dan maksimum.`,
           });
           continue;
         }

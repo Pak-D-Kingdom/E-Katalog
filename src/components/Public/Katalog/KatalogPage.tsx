@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -40,25 +40,25 @@ const ProductCard = memo(function ProductCard({ product, onDetail, onAdd }: {
   onAdd: (source: HTMLElement) => void;
 }) {
   return (
-    <article className="group overflow-hidden rounded-2xl border border-[#e2eaf8] bg-white shadow-[0_6px_20px_rgba(15,43,92,.06)] transition duration-300 hover:-translate-y-1 hover:border-[#c8d9f5] hover:shadow-[0_14px_32px_rgba(15,43,92,.12)]">
-      <button onClick={onDetail} aria-label={`Lihat detail ${product.nama_produk}`} className="relative block aspect-[1.55/1] w-full overflow-hidden bg-[#edf2ff] text-left sm:aspect-[1.2/1]">
+    <article className="group overflow-hidden rounded-2xl border border-[var(--palette-border)] bg-white shadow-[0_6px_20px_rgba(15,43,92,.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--palette-border-strong)] hover:shadow-[0_14px_32px_rgba(15,43,92,.12)]">
+      <button onClick={onDetail} aria-label={`Lihat detail ${product.nama_produk}`} className="relative block aspect-[1.55/1] w-full overflow-hidden bg-[var(--palette-primary-pale)] text-left sm:aspect-[1.2/1]">
         {product.foto_url
         ? <img src={product.foto_url} alt={product.nama_produk} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23edf2ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%232563EB' font-size='12'%3EGambar tidak tersedia%3C/text%3E%3C/svg%3E"; img.onerror = null; }} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-          : <span className="flex h-full w-full items-center justify-center text-[#2563EB]/35" aria-hidden="true"><PackageOpen size={30}/></span>}
+          : <span className="flex h-full w-full items-center justify-center text-[var(--palette-primary)]/35" aria-hidden="true"><PackageOpen size={30}/></span>}
         <span className="absolute right-2 top-2 max-w-[55%] truncate rounded bg-white/90 px-2 py-1 text-[11px] font-semibold text-slate-700">{product.subkategori?.nama_subkategori || product.kategori?.nama_kategori || "Layanan"}</span>
       </button>
       <div className="flex min-h-[155px] flex-col p-2 sm:min-h-[170px] sm:p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-xs font-bold uppercase tracking-[.12em] text-slate-500">{product.kode_produk}</p>
         </div>
-        <button onClick={onDetail} className="mt-1 min-h-10 text-left text-sm font-extrabold leading-5 text-slate-900 hover:text-[#2563EB]">{product.nama_produk}</button>
+        <button onClick={onDetail} className="mt-1 min-h-10 text-left text-sm font-extrabold leading-5 text-slate-900 hover:text-[var(--palette-primary)]">{product.nama_produk}</button>
         <div className="mt-auto pt-2">
           <small className="block text-xs text-slate-600">Harga Satuan</small>
-          <b className="block text-base font-extrabold leading-6 text-[#2563EB]">
+          <b className="block text-base font-extrabold leading-6 text-[var(--palette-primary)]">
             {formatProductPrice(product)}
           </b>
           <div className="mt-1.5 grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-1">
-            <button onClick={onDetail} aria-label={`Lihat detail ${product.nama_produk}`} className="inline-flex min-w-0 items-center justify-center gap-1 rounded bg-[#e7efff] px-1 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-[#dbe7ff] sm:px-2 sm:text-xs"><Search size={12} className="shrink-0" /><span className="hidden min-[375px]:inline">Detail</span></button>
+            <button onClick={onDetail} aria-label={`Lihat detail ${product.nama_produk}`} className="inline-flex min-w-0 items-center justify-center gap-1 rounded bg-[var(--palette-blue-soft)] px-1 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-[var(--palette-blue-hover)] sm:px-2 sm:text-xs"><Search size={12} className="shrink-0" /><span className="hidden min-[375px]:inline">Detail</span></button>
             <button
               onClick={(event) => onAdd(event.currentTarget)}
               disabled={
@@ -72,7 +72,7 @@ const ProductCard = memo(function ProductCard({ product, onDetail, onAdd }: {
                   : "Tambah ke keranjang"
               }
               aria-label={`Tambah ${product.nama_produk} ke keranjang`}
-              className="inline-flex min-w-0 items-center justify-center gap-1 rounded bg-[#0F2B5C] px-1 py-1.5 text-[11px] font-bold text-white hover:bg-[#0b2148] disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs"
+              className="inline-flex min-w-0 items-center justify-center gap-1 rounded bg-[var(--palette-primary-dark)] px-1 py-1.5 text-[11px] font-bold text-white hover:bg-[var(--palette-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40 sm:px-2 sm:text-xs"
             >
               <ShoppingCart size={12} className="shrink-0" />
 
@@ -379,20 +379,20 @@ function KatalogPage({
     : 0;
 
   return <>
-    <section className="relative isolate overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[#F1F5F9] via-[#f4f7fc] to-[#eaf4fb]">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full border-[28px] border-[#dbeafe]/60" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-8 top-10 h-48 w-48 rounded-full border border-[#60B7CD]/25" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-[42%] top-12 h-32 w-32 rounded-full bg-[#dbeafe]/35 blur-3xl" />
+    <section className="relative isolate overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[var(--palette-page)] via-[var(--palette-surface-cool)] to-[var(--palette-sky-pale)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-[26rem] w-[26rem] rounded-full border-[28px] border-[var(--palette-primary-soft)]/60" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-8 top-10 h-48 w-48 rounded-full border border-[var(--palette-accent)]/25" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-[42%] top-12 h-32 w-32 rounded-full bg-[var(--palette-primary-soft)]/35 blur-3xl" />
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-28 pt-8 lg:px-8 lg:pb-32 lg:pt-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8eeff] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600"><BadgeCheck size={12} className="text-[#2563EB]" /> B2B PROCUREMENT CATALOGUE 2026</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--palette-blue-lighter)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600"><BadgeCheck size={12} className="text-[var(--palette-primary)]" /> B2B PROCUREMENT CATALOGUE 2026</span>
             <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-4xl">Katalog Pengadaan Dapur Profesional</h1>
             <p className="mt-2 max-w-2xl text-base leading-6 text-slate-600">Solusi pengadaan terintegrasi untuk kebutuhan dapur komersial, hotel, restoran, dan catering.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm sm:min-w-[310px]">
-            <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><span className="flex items-center justify-between"><b className="text-base text-slate-800">Produk B2B</b><PackageOpen size={16} className="text-[#2563EB]" /></span><span className="mt-1 block text-slate-600">{b2bProducts.length} item</span></div>
-            <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><span className="flex items-center justify-between"><b className="text-base text-slate-800">Kategori</b><Layers3 size={16} className="text-[#2563EB]" /></span><span className="mt-1 block text-slate-600">{catalogCategories.length} pilihan</span></div>
+            <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><span className="flex items-center justify-between"><b className="text-base text-slate-800">Produk B2B</b><PackageOpen size={16} className="text-[var(--palette-primary)]" /></span><span className="mt-1 block text-slate-600">{b2bProducts.length} item</span></div>
+            <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><span className="flex items-center justify-between"><b className="text-base text-slate-800">Kategori</b><Layers3 size={16} className="text-[var(--palette-primary)]" /></span><span className="mt-1 block text-slate-600">{catalogCategories.length} pilihan</span></div>
             <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><b className="block text-base text-slate-800">Pengiriman Nasional</b><span className="mt-1 block text-slate-600">Armada terjadwal & terlacak</span></div>
             <div className="rounded-xl border border-white/80 bg-white/75 p-3.5 shadow-sm backdrop-blur"><b className="block text-base text-slate-800">Faktur Pajak</b><span className="mt-1 block text-slate-600">Transaksi bisnis resmi</span></div>
           </div>
@@ -405,27 +405,27 @@ function KatalogPage({
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28 w-full"
       >
         <path
-          fill="#60B7CD"
+          fill="var(--palette-accent)"
           d="M0 39c172-32 303-6 467 13 185 21 289-7 459-27 188-22 343 37 514 12v83H0Z"
         />
         <path
-          fill="#2563EB"
+          fill="var(--palette-primary)"
           d="M0 52c177-27 299-4 456 12 190 20 307-5 478-22 182-18 342 28 506 12v71H0Z"
         />
         <path
-          fill="#f8fafc"
+          fill="var(--palette-surface-muted)"
           d="M0 66c176-20 305-1 459 12 193 16 302-5 475-17 183-13 341 19 506 11v53H0Z"
         />
       </svg>
     </section>
 
-    <section id="katalog" className="relative flex-1 overflow-hidden bg-[#f8fafc]">
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-7rem] top-24 hidden h-[30rem] w-[30rem] rounded-full border-2 border-[#c5daf8]/70 xl:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-3rem] top-40 hidden h-[22rem] w-[22rem] rounded-full border-[26px] border-[#dce9ff]/65 xl:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[4.5rem] top-[17rem] hidden h-64 w-64 rounded-full bg-gradient-to-br from-[#dbeafe]/65 via-[#eaf4fb]/50 to-[#d9f2ef]/65 xl:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[10.5rem] top-[21rem] hidden h-36 w-36 rounded-full border-2 border-dashed border-[#60B7CD]/45 xl:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[14.5rem] top-[24rem] hidden h-16 w-16 rounded-2xl border border-[#2563EB]/20 bg-white/50 shadow-[0_12px_28px_rgba(37,99,235,.08)] rotate-12 xl:block" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[18rem] top-[20rem] hidden h-3 w-3 rounded-full bg-[#60B7CD]/75 shadow-[24px_18px_0_2px_rgba(96,183,205,.42),-18px_36px_0_2px_rgba(37,99,235,.28),20px_58px_0_2px_rgba(37,99,235,.24),-4px_82px_0_3px_rgba(96,183,205,.38),34px_100px_0_2px_rgba(96,183,205,.3)] xl:block" />
+    <section id="katalog" className="relative flex-1 overflow-hidden bg-[var(--palette-surface-muted)]">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-7rem] top-24 hidden h-[30rem] w-[30rem] rounded-full border-2 border-[var(--palette-blue-border)]/70 xl:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-3rem] top-40 hidden h-[22rem] w-[22rem] rounded-full border-[26px] border-[var(--palette-blue-mist)]/65 xl:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[4.5rem] top-[17rem] hidden h-64 w-64 rounded-full bg-gradient-to-br from-[var(--palette-primary-soft)]/65 via-[var(--palette-sky-pale)]/50 to-[var(--palette-teal-pale)]/65 xl:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[10.5rem] top-[21rem] hidden h-36 w-36 rounded-full border-2 border-dashed border-[var(--palette-accent)]/45 xl:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[14.5rem] top-[24rem] hidden h-16 w-16 rounded-2xl border border-[var(--palette-primary)]/20 bg-white/50 shadow-[0_12px_28px_rgba(37,99,235,.08)] rotate-12 xl:block" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[18rem] top-[20rem] hidden h-3 w-3 rounded-full bg-[var(--palette-accent)]/75 shadow-[24px_18px_0_2px_rgba(96,183,205,.42),-18px_36px_0_2px_rgba(37,99,235,.28),20px_58px_0_2px_rgba(37,99,235,.24),-4px_82px_0_3px_rgba(96,183,205,.38),34px_100px_0_2px_rgba(96,183,205,.3)] xl:block" />
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-28 pt-5 sm:px-5 sm:pt-5 lg:px-8 lg:pt-6">
         <form
           role="search"
@@ -447,32 +447,32 @@ function KatalogPage({
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Cari produk pengadaan, peralatan stainless, bahan baku, sertifikasi, atau SKU..."
-              className="h-11 w-full rounded-md border border-slate-100 bg-slate-50 pl-10 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-500 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              className="h-11 w-full rounded-md border border-slate-100 bg-slate-50 pl-10 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-500 focus:border-[var(--palette-primary)] focus:ring-2 focus:ring-[var(--palette-primary)]/20"
             />
           </label>
           <button
             type="submit"
-            className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#0F2B5C] px-5 text-sm font-bold text-white transition hover:bg-[#0b2148] sm:w-auto"
+            className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-5 text-sm font-bold text-white transition hover:bg-[var(--palette-primary-hover)] sm:w-auto"
           >
             Cari Produk
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
-        <div className="mb-5 rounded-2xl border border-[#e3eaf7] bg-white/85 p-4 shadow-[0_8px_24px_rgba(15,43,92,.05)] backdrop-blur sm:p-5">
+        <div className="mb-5 rounded-2xl border border-[var(--palette-slate-pale)] bg-white/85 p-4 shadow-[0_8px_24px_rgba(15,43,92,.05)] backdrop-blur sm:p-5">
         <div className="mb-4">
         <span className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-slate-700"><SlidersHorizontal size={15} />Kategori:</span>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          <button onClick={() => { setRequestedCategory(null); setCategory(null); setSubcategoryFilter("all"); }} className={`shrink-0 rounded px-4 py-2 text-sm font-bold transition ${category === null ? "bg-[#0F2B5C] text-white" : "bg-[#edf2ff] text-slate-700 hover:bg-[#dfe8ff]"}`}>Semua Kategori ({b2bProducts.length})</button>
-          {catalogCategories.map((item) => <button key={item.id} onClick={() => { setRequestedCategory(null); setCategory(item.id); setSubcategoryFilter("all"); }} className={`shrink-0 rounded px-4 py-2 text-sm font-semibold transition ${category === item.id ? "bg-[#0F2B5C] text-white" : "bg-[#edf2ff] text-slate-700 hover:bg-[#dfe8ff]"}`}>{item.nama_kategori} ({b2bProducts.filter((product) => product.kategori_id === item.id).length})</button>)}
+          <button onClick={() => { setRequestedCategory(null); setCategory(null); setSubcategoryFilter("all"); }} className={`shrink-0 rounded px-4 py-2 text-sm font-bold transition ${category === null ? "bg-[var(--palette-primary-dark)] text-white" : "bg-[var(--palette-primary-pale)] text-slate-700 hover:bg-[var(--palette-blue-light)]"}`}>Semua Kategori ({b2bProducts.length})</button>
+          {catalogCategories.map((item) => <button key={item.id} onClick={() => { setRequestedCategory(null); setCategory(item.id); setSubcategoryFilter("all"); }} className={`shrink-0 rounded px-4 py-2 text-sm font-semibold transition ${category === item.id ? "bg-[var(--palette-primary-dark)] text-white" : "bg-[var(--palette-primary-pale)] text-slate-700 hover:bg-[var(--palette-blue-light)]"}`}>{item.nama_kategori} ({b2bProducts.filter((product) => product.kategori_id === item.id).length})</button>)}
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-start gap-2">
-        <select value={subcategoryFilter} onChange={(event) => setSubcategoryFilter(event.target.value)} className="h-9 w-[210px] max-w-full min-w-0 rounded-md border-0 bg-[#edf2ff] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20"><option value="all">Subkategori: Semua</option>{subcategories.map((subcategory) => <option key={subcategory} value={subcategory}>{subcategory}</option>)}</select>
-        <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} className="h-9 w-[160px] max-w-full min-w-0 rounded-md border-0 bg-[#edf2ff] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[#2563EB]/20"><option value="all">Harga</option><option value="under-1m">Di bawah Rp 1 juta</option><option value="1m-5m">Rp 1–5 juta</option><option value="5m-15m">Rp 5–15 juta</option><option value="over-15m">Di atas Rp 15 juta</option></select>
+        <select value={subcategoryFilter} onChange={(event) => setSubcategoryFilter(event.target.value)} className="h-9 w-[210px] max-w-full min-w-0 rounded-md border-0 bg-[var(--palette-primary-pale)] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[var(--palette-primary)]/20"><option value="all">Subkategori: Semua</option>{subcategories.map((subcategory) => <option key={subcategory} value={subcategory}>{subcategory}</option>)}</select>
+        <select value={priceRange} onChange={(event) => setPriceRange(event.target.value)} className="h-9 w-[160px] max-w-full min-w-0 rounded-md border-0 bg-[var(--palette-primary-pale)] px-2.5 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-[var(--palette-primary)]/20"><option value="all">Harga</option><option value="under-1m">Di bawah Rp 1 juta</option><option value="1m-5m">Rp 1–5 juta</option><option value="5m-15m">Rp 5–15 juta</option><option value="over-15m">Di atas Rp 15 juta</option></select>
       </div>
         </div>
       <div id="daftar-produk" className="mb-3 mt-4 scroll-mt-24 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2"><h2 className="text-base font-black text-slate-900">Daftar Produk &amp; Jasa</h2><span className="rounded bg-[#e8eeff] px-2 py-1 text-[10px] font-semibold text-slate-600">{loading ? "Memuat..." : `${visible.length} Item Ditemukan`}</span></div>
+        <div className="flex items-center gap-2"><h2 className="text-base font-black text-slate-900">Daftar Produk &amp; Jasa</h2><span className="rounded bg-[var(--palette-blue-lighter)] px-2 py-1 text-[10px] font-semibold text-slate-600">{loading ? "Memuat..." : `${visible.length} Item Ditemukan`}</span></div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <button
             type="button"
@@ -489,25 +489,25 @@ function KatalogPage({
           </button>
         </div>
       </div>
-      {requestedCategoryMissing && <div role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Kategori “{requestedCategory?.replace(/-/g, " ")}” belum ditemukan. Tambahkan kategori ini melalui dashboard admin atau pilih kategori lain.</div>}
+      {requestedCategoryMissing && <div role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Kategori {requestedCategory?.replace(/-/g, " ")} belum ditemukan. Tambahkan kategori ini melalui dashboard admin atau pilih kategori lain.</div>}
       {error && <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-base text-red-700">Katalog tidak dapat dimuat: {error}</div>}
-      {loading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <div key={n} className="aspect-[.8/1] animate-pulse rounded-lg bg-[#edf2ff]" />)}</div> :
+      {loading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <div key={n} className="aspect-[.8/1] animate-pulse rounded-lg bg-[var(--palette-primary-pale)]" />)}</div> :
         visible.length ? <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{pageProducts.map((product) => <ProductCard key={product.id} product={product} onDetail={() => setSelected(product)} onAdd={(source) => onAdd(product, source)} />)}</div>
           {visible.length > PAGE_SIZE && <nav aria-label="Navigasi halaman katalog" className="mt-5 flex flex-col items-center justify-between gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:gap-3">
-            <p className="text-center text-xs text-slate-500 sm:text-left">Menampilkan <b className="font-bold text-[#0F2B5C]">{pageProducts.length}</b> dari <b className="font-bold text-[#0F2B5C]">{visible.length}</b> produk terdaftar</p>
+            <p className="text-center text-xs text-slate-500 sm:text-left">Menampilkan <b className="font-bold text-[var(--palette-primary-dark)]">{pageProducts.length}</b> dari <b className="font-bold text-[var(--palette-primary-dark)]">{visible.length}</b> produk terdaftar</p>
             <div className="flex w-full max-w-full items-center justify-center gap-1 overflow-x-auto px-1 sm:w-auto sm:justify-end" aria-label={`Halaman ${page} dari ${totalPages}`}>
-              <button type="button" onClick={() => setCurrentPage(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#edf2ff] text-[#0F2B5C] transition hover:bg-[#dfe8ff] disabled:cursor-not-allowed disabled:text-slate-400"><ChevronLeft size={15} /></button>
+              <button type="button" onClick={() => setCurrentPage(page - 1)} disabled={page === 1} aria-label="Halaman sebelumnya" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--palette-primary-pale)] text-[var(--palette-primary-dark)] transition hover:bg-[var(--palette-blue-light)] disabled:cursor-not-allowed disabled:text-slate-400"><ChevronLeft size={15} /></button>
               {paginationItems.map((item, index) => item === "ellipsis" ? (
                 <span key={`ellipsis-${index}`} aria-hidden="true" className="flex h-9 min-w-5 shrink-0 items-center justify-center text-xs text-slate-500">…</span>
               ) : (
-                <button key={item} type="button" onClick={() => setCurrentPage(item)} aria-label={`Halaman ${item}`} aria-current={page === item ? "page" : undefined} className={`h-9 min-w-9 shrink-0 rounded-md px-2 text-xs font-bold transition ${page === item ? "bg-[#2563EB] text-white shadow-sm" : "bg-[#e7efff] text-[#1e3155] hover:bg-[#d8e5ff]"}`}>{item}</button>
+                <button key={item} type="button" onClick={() => setCurrentPage(item)} aria-label={`Halaman ${item}`} aria-current={page === item ? "page" : undefined} className={`h-9 min-w-9 shrink-0 rounded-md px-2 text-xs font-bold transition ${page === item ? "bg-[var(--palette-primary)] text-white shadow-sm" : "bg-[var(--palette-blue-soft)] text-[var(--palette-ink)] hover:bg-[var(--palette-blue-wash)]"}`}>{item}</button>
               ))}
-              <button type="button" onClick={() => setCurrentPage(page + 1)} disabled={page === totalPages} aria-label="Halaman berikutnya" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#edf2ff] text-[#0F2B5C] transition hover:bg-[#dfe8ff] disabled:cursor-not-allowed disabled:text-slate-400"><ChevronRight size={15} /></button>
+              <button type="button" onClick={() => setCurrentPage(page + 1)} disabled={page === totalPages} aria-label="Halaman berikutnya" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--palette-primary-pale)] text-[var(--palette-primary-dark)] transition hover:bg-[var(--palette-blue-light)] disabled:cursor-not-allowed disabled:text-slate-400"><ChevronRight size={15} /></button>
             </div>
           </nav>}
         </> :
-          <div className="mt-4 rounded-xl bg-white py-16 text-center"><div className="text-4xl">⌕</div><h2 className="mt-3 font-bold text-slate-800">{error ? "Katalog belum dapat ditampilkan" : b2bProducts.length === 0 ? "Belum ada produk di katalog" : "Produk tidak ditemukan"}</h2><p className="mt-1 text-base text-slate-500">{error ? "Periksa koneksi database, lalu muat ulang halaman." : b2bProducts.length === 0 ? "Tambahkan produk melalui dashboard admin atau jalankan npm run db:seed untuk data contoh." : "Sesuaikan kata kunci atau filter untuk melihat produk lainnya."}</p></div>}
+          <div className="mt-4 rounded-xl bg-white py-16 text-center"><Search size={36} className="mx-auto text-slate-400" aria-hidden="true" /><h2 className="mt-3 font-bold text-slate-800">{error ? "Katalog belum dapat ditampilkan" : b2bProducts.length === 0 ? "Belum ada produk di katalog" : "Produk tidak ditemukan"}</h2><p className="mt-1 text-base text-slate-500">{error ? "Periksa koneksi database, lalu muat ulang halaman." : b2bProducts.length === 0 ? "Tambahkan produk melalui dashboard admin atau jalankan npm run db:seed untuk data contoh." : "Sesuaikan kata kunci atau filter untuk melihat produk lainnya."}</p></div>}
       </div>
     </section>
 
@@ -529,7 +529,7 @@ function KatalogPage({
             setPdfError("");
           }}
           disabled={generatingPdf}
-          className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+          className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-[var(--palette-primary)] focus:ring-2 focus:ring-[var(--palette-primary)]/20"
         >
           <option value="all">Semua kategori</option>
           {catalogCategories.map((item) => {
@@ -550,7 +550,7 @@ function KatalogPage({
         {pdfError && <p role="alert" className="mt-3 rounded-md bg-red-50 p-2 text-sm text-red-700">{pdfError}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={() => setPdfModalOpen(false)} disabled={generatingPdf} className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Batal</button>
-          <button type="button" onClick={downloadPricelist} disabled={generatingPdf || downloadableProducts.length === 0} className="inline-flex items-center gap-2 rounded-md bg-[#0F2B5C] px-4 py-2 text-sm font-bold text-white hover:bg-[#0b2148] disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={downloadPricelist} disabled={generatingPdf || downloadableProducts.length === 0} className="inline-flex items-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--palette-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50">
             <Download size={15}/>
             {generatingPdf ? "Membuat PDF..." : "Download"}
           </button>
@@ -565,14 +565,14 @@ function KatalogPage({
           <button onClick={() => setSelected(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup detail produk"><X size={16} /></button>
         </div>
         <div className="grid gap-4 p-4 sm:gap-5 sm:p-5 md:grid-cols-[1fr_1fr]">
-          <div className="flex min-h-[205px] items-center justify-center overflow-hidden rounded-md bg-[#edf2ff]">
-            {selected.foto_url ? <img src={selected.foto_url} alt={selected.nama_produk} referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23edf2ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%232563EB' font-size='12'%3EGambar tidak tersedia%3C/text%3E%3C/svg%3E"; img.onerror = null; }} className="h-full max-h-[220px] w-full object-cover" /> : <Utensils size={58} className="text-[#2563EB]" />}
+          <div className="flex min-h-[205px] items-center justify-center overflow-hidden rounded-md bg-[var(--palette-primary-pale)]">
+            {selected.foto_url ? <img src={selected.foto_url} alt={selected.nama_produk} referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Crect width='100%25' height='100%25' fill='%23edf2ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%232563EB' font-size='12'%3EGambar tidak tersedia%3C/text%3E%3C/svg%3E"; img.onerror = null; }} className="h-full max-h-[220px] w-full object-cover" /> : <Utensils size={58} className="text-[var(--palette-primary)]" />}
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[#2563EB]">{selected.kategori?.nama_kategori || "Menu MBG"}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[var(--palette-primary)]">{selected.kategori?.nama_kategori || "Menu MBG"}</p>
             <h2 className="mt-1.5 text-xl font-black leading-tight text-slate-900">{selected.nama_produk}</h2>
             <div className="mt-2">
-              <b className="text-xl font-black text-[#2563EB]">
+              <b className="text-xl font-black text-[var(--palette-primary)]">
                 {formatProductPrice(selected)}
               </b>
               <span className="mt-1 block text-[11px] text-slate-500">
@@ -584,7 +584,7 @@ function KatalogPage({
         </div>
         <div className="px-4 pb-4 sm:px-5 sm:pb-5">
           <div className="rounded-lg border border-slate-100 p-3.5">
-            <h3 className="flex items-center gap-2 text-[13px] font-black text-slate-900"><span className="flex h-5 w-5 items-center justify-center rounded bg-[#dbeafe] text-[#2563EB]"><BadgeCheck size={12} /></span>Informasi Produk</h3>
+            <h3 className="flex items-center gap-2 text-[13px] font-black text-slate-900"><span className="flex h-5 w-5 items-center justify-center rounded bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><BadgeCheck size={12} /></span>Informasi Produk</h3>
             <div className="mt-3 grid grid-cols-1 gap-x-4 gap-y-3 text-[11px] min-[360px]:grid-cols-2">
               <div><span className="block text-slate-400">Kategori</span><b className="mt-0.5 block text-slate-700">{selected.kategori?.nama_kategori || "Belum dikategorikan"}</b></div>
               <div><span className="block text-slate-400">Subkategori</span><b className="mt-0.5 block text-slate-700">{selected.subkategori?.nama_subkategori || "—"}</b></div>
@@ -647,7 +647,7 @@ function KatalogPage({
                     remainingStock === 0 ||
                     (hargaSatuan(selected) == null && hargaRentang(selected) == null)
                   }
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#0F2B5C] px-4 text-[12px] font-bold text-white hover:bg-[#0b2148] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[var(--palette-primary-dark)] px-4 text-[12px] font-bold text-white hover:bg-[var(--palette-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                 >
                   <ShoppingCart size={14} />
                   Tambah ke keranjang

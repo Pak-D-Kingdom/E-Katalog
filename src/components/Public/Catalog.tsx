@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, ChevronDown, MapPin, Menu, MessageCircle, Minus, Plus, ShoppingBag, ShoppingCart, Trash2, Utensils, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronDown, Mail, MapPin, Menu, MessageCircle, Minus, Plus, ShoppingBag, ShoppingCart, Trash2, Utensils, X } from "lucide-react";
 import { api, formatProductPrice, hargaRentang, hargaSatuan, rupiah, } from "@/lib/types";
 import type { Category, Product, Subcategory } from "@/lib/types";
 import Link from "next/link";
@@ -75,7 +75,7 @@ export default function PublicCatalog({
     ? `/katalog?q=${encodeURIComponent(catalogSearch.trim())}`
     : "/katalog";
   const footerAccentClass = "text-white";
-  const footerHoverClass = "transition hover:text-[#0F2B5C]";
+  const footerHoverClass = "transition hover:text-[var(--palette-primary-dark)]";
 
   useEffect(() => {
     if (page !== "catalog") return;
@@ -405,7 +405,7 @@ export default function PublicCatalog({
   }
 
   return (
-    <main className={`flex min-h-screen flex-col ${page === "catalog" ? "bg-[#f7f8ff]" : ""}`}>
+    <main className={`flex min-h-screen flex-col ${page === "catalog" ? "bg-[var(--palette-lavender-pale)]" : ""}`}>
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="relative mx-auto flex h-20 max-w-none flex-nowrap items-center justify-between gap-3 px-4 py-0 sm:px-5 lg:px-8">
           <Link href="/" aria-label={`Beranda ${instanceName}`} className="-ml-4 flex shrink-0 items-center sm:-ml-5 lg:-ml-8">
@@ -434,7 +434,7 @@ export default function PublicCatalog({
             <Link
               href="/"
               aria-current={page === "home" ? "page" : undefined}
-              className={`px-2 py-2 transition-colors hover:text-slate-950 ${page === "home" ? "border-b-2 border-[#2563EB] font-extrabold text-[#2563EB]" : "text-slate-700"}`}
+              className={`px-2 py-2 transition-colors hover:text-slate-950 ${page === "home" ? "border-b-2 border-[var(--palette-primary)] font-extrabold text-[var(--palette-primary)]" : "text-slate-700"}`}
             >
               Home
             </Link>
@@ -443,7 +443,7 @@ export default function PublicCatalog({
               aria-current={page === "catalog" && !ourCatalogActive ? "page" : undefined}
               className={`border-b-2 px-2 py-2 transition-colors hover:text-slate-950 ${
                 page === "catalog" && !ourCatalogActive
-                  ? "border-[#2563EB] font-extrabold text-[#2563EB]"
+                  ? "border-[var(--palette-primary)] font-extrabold text-[var(--palette-primary)]"
                   : "border-transparent text-slate-700"
               }`}
             >
@@ -461,7 +461,7 @@ export default function PublicCatalog({
                 aria-current={page === "catalog" && ourCatalogActive ? "page" : undefined}
                 className={`flex cursor-pointer list-none items-center gap-1 whitespace-nowrap border-b-2 px-2 py-2 transition-colors hover:text-slate-950 ${
                   page === "catalog" && ourCatalogActive
-                    ? "border-[#2563EB] font-extrabold text-[#2563EB]"
+                    ? "border-[var(--palette-primary)] font-extrabold text-[var(--palette-primary)]"
                     : "border-transparent text-slate-700"
                 }`}
               >
@@ -491,14 +491,14 @@ export default function PublicCatalog({
                           );
                         }}
                       >
-                        <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-[#dbeafe] hover:text-[#2563EB]">
+                        <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]">
                           {category.nama_kategori}
                           <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
                         </summary>
                         {desktopExpandedCategoryId === category.id && <div className="ml-3 border-l border-slate-100 py-1 pl-2">
                           <a
                             href={`/katalog?kategori=${encodeURIComponent(category.slug)}`}
-                            className="block rounded-md px-3 py-2 text-sm font-semibold text-[#2563EB] hover:bg-[#dbeafe]"
+                            className="block rounded-md px-3 py-2 text-sm font-semibold text-[var(--palette-primary)] hover:bg-[var(--palette-primary-soft)]"
                           >
                             Lihat semua produk kategori
                           </a>
@@ -517,7 +517,7 @@ export default function PublicCatalog({
                                 const subcategoryProducts = getSubcategoryProducts(subcategory.id);
                                 return (
                                   <details key={subcategory.id} className="group/subcategory">
-                                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-[#dbeafe] hover:text-[#2563EB]">
+                                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]">
                                       {subcategory.nama_subkategori}
                                       <ChevronDown
                                         size={14}
@@ -527,7 +527,7 @@ export default function PublicCatalog({
                                     <div className="ml-3 border-l border-slate-100 py-1 pl-2">
                                       <Link
                                         href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(subcategory.nama_subkategori)}`}
-                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-[#2563EB] hover:bg-[#dbeafe]"
+                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-[var(--palette-primary)] hover:bg-[var(--palette-primary-soft)]"
                                       >
                                         Lihat semua produk subkategori
                                       </Link>
@@ -542,7 +542,7 @@ export default function PublicCatalog({
                                           <Link
                                             key={product.id}
                                             href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(product.nama_produk)}`}
-                                            className="block rounded-md px-3 py-2 text-sm hover:bg-[#dbeafe] hover:text-[#2563EB]"
+                                            className="block rounded-md px-3 py-2 text-sm hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]"
                                           >
                                             {product.nama_produk}
                                           </Link>
@@ -571,7 +571,7 @@ export default function PublicCatalog({
                               <a
                                 key={product.id}
                                 href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(product.nama_produk)}`}
-                                className="block rounded-md px-3 py-2 text-sm hover:bg-[#dbeafe] hover:text-[#2563EB]"
+                                className="block rounded-md px-3 py-2 text-sm hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]"
                               >
                                 {product.nama_produk}
                               </a>
@@ -600,7 +600,7 @@ export default function PublicCatalog({
                 aria-current={page === "home" ? "page" : undefined}
                 className={`block rounded-md border-l-2 px-3 py-2.5 hover:bg-slate-50 ${
                   page === "home"
-                    ? "border-[#2563EB] bg-[#dbeafe] font-extrabold text-[#2563EB]"
+                    ? "border-[var(--palette-primary)] bg-[var(--palette-primary-soft)] font-extrabold text-[var(--palette-primary)]"
                     : "border-transparent"
                 }`}
               >
@@ -612,7 +612,7 @@ export default function PublicCatalog({
                 aria-current={page === "catalog" && !ourCatalogActive ? "page" : undefined}
                 className={`block rounded-md border-l-2 px-3 py-2.5 hover:bg-slate-50 ${
                   page === "catalog" && !ourCatalogActive
-                    ? "border-[#2563EB] bg-[#dbeafe] font-extrabold text-[#2563EB]"
+                    ? "border-[var(--palette-primary)] bg-[var(--palette-primary-soft)] font-extrabold text-[var(--palette-primary)]"
                     : "border-transparent"
                 }`}
               >
@@ -622,7 +622,7 @@ export default function PublicCatalog({
                 <p
                   aria-current={page === "catalog" && ourCatalogActive ? "page" : undefined}
                   className={`px-3 py-2 text-xs font-bold uppercase tracking-wide ${
-                    page === "catalog" && ourCatalogActive ? "border-l-2 border-[#2563EB] bg-[#dbeafe] text-[#2563EB]" : "text-slate-500"
+                    page === "catalog" && ourCatalogActive ? "border-l-2 border-[var(--palette-primary)] bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]" : "text-slate-500"
                   }`}
                 >
                   Our Catalog
@@ -645,7 +645,7 @@ export default function PublicCatalog({
                               current === category.id ? null : category.id
                             )
                           }
-                          className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left hover:bg-[#dbeafe] hover:text-[#2563EB]"
+                          className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]"
                         >
                           {category.nama_kategori}
                           <ChevronDown size={16} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -654,7 +654,7 @@ export default function PublicCatalog({
                           <Link
                             href={`/katalog?kategori=${encodeURIComponent(category.slug)}`}
                             onClick={closeMobileMenu}
-                            className="block rounded-md px-3 py-2 text-sm font-semibold text-[#2563EB] hover:bg-[#dbeafe]"
+                            className="block rounded-md px-3 py-2 text-sm font-semibold text-[var(--palette-primary)] hover:bg-[var(--palette-primary-soft)]"
                           >
                             Lihat semua produk kategori
                           </Link>
@@ -673,7 +673,7 @@ export default function PublicCatalog({
                                 const subcategoryProducts = getSubcategoryProducts(subcategory.id);
                                 return (
                                   <details key={subcategory.id} className="group/subcategory">
-                                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm font-normal hover:bg-[#dbeafe] hover:text-[#2563EB]">
+                                    <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-sm font-normal hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]">
                                       {subcategory.nama_subkategori}
                                       <ChevronDown
                                         size={16}
@@ -684,7 +684,7 @@ export default function PublicCatalog({
                                       <Link
                                         href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(subcategory.nama_subkategori)}`}
                                         onClick={closeMobileMenu}
-                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-[#2563EB] hover:bg-[#dbeafe]"
+                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-[var(--palette-primary)] hover:bg-[var(--palette-primary-soft)]"
                                       >
                                         Lihat semua produk subkategori
                                       </Link>
@@ -700,7 +700,7 @@ export default function PublicCatalog({
                                             key={product.id}
                                             href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(product.nama_produk)}`}
                                             onClick={closeMobileMenu}
-                                            className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-[#dbeafe] hover:text-[#2563EB]"
+                                            className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]"
                                           >
                                             {product.nama_produk}
                                           </Link>
@@ -730,7 +730,7 @@ export default function PublicCatalog({
                                 key={product.id}
                                 href={`/katalog?kategori=${encodeURIComponent(category.slug)}&q=${encodeURIComponent(product.nama_produk)}`}
                                 onClick={closeMobileMenu}
-                                className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-[#dbeafe] hover:text-[#2563EB]"
+                                className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-[var(--palette-primary-soft)] hover:text-[var(--palette-primary)]"
                               >
                                 {product.nama_produk}
                               </Link>
@@ -755,12 +755,7 @@ export default function PublicCatalog({
       </header>
 
       {page === "home" ? <HomePage
-        offers={homeOffers}
-        loading={productsLoading}
         slides={homeSlides}
-        onAddOffer={addHomeOffer}
-        onOpenCart={openCart}
-        whatsappHref={whatsappHref}
         instanceName={instanceName}
       /> : <KatalogPage
         products={products}
@@ -775,7 +770,7 @@ export default function PublicCatalog({
         onAdjust={adjust}
         onOpenCart={openCart}
       />}
-      <footer id="kontak" className="relative mt-auto bg-gradient-to-br from-[#76C9D5] via-[#67BECD] to-[#55B2C2] px-5 pb-4 pt-16 text-white">
+      <footer id="kontak" className="relative mt-auto bg-gradient-to-br from-[var(--palette-accent-light)] via-[var(--palette-accent-mid)] to-[var(--palette-accent-deep)] px-5 pb-4 pt-16 text-white">
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 120"
@@ -783,15 +778,15 @@ export default function PublicCatalog({
           className="pointer-events-none absolute inset-x-0 -top-14 z-0 h-28 w-full"
         >
           <path
-            fill="#9AE8EF"
+            fill="var(--palette-accent-pale)"
             d="M0 39c172-32 303-6 467 13 185 21 289-7 459-27 188-22 343 37 514 12v83H0Z"
           />
           <path
-            fill="#57B9C9"
+            fill="var(--palette-accent-alt)"
             d="M0 52c177-27 299-4 456 12 190 20 307-5 478-22 182-18 342 28 506 12v71H0Z"
           />
           <path
-            fill="#65C2D0"
+            fill="var(--palette-accent-bright)"
             d="M0 66c176-20 305-1 459 12 193 16 302-5 475-17 183-13 341 19 506 11v53H0Z"
           />
         </svg>
@@ -805,11 +800,25 @@ export default function PublicCatalog({
               />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-5">Penyedia solusi terintegrasi pengadaan perlengkapan dapur komersial, bahan baku horeca, sertifikasi kelayakan, dan servis preventif untuk industri perhotelan dan kuliner nasional.</p>
-            <div className="mt-3 flex gap-2 text-xs"><span className="rounded bg-white/10 px-2 py-1 text-slate-100">◉ ISO 9001:2015</span><span className="rounded bg-white/10 px-2 py-1 text-slate-100">◈ HACCP Compliant</span></div>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-1 text-slate-100"><BadgeCheck size={13} aria-hidden="true" /> ISO 9001:2015</span>
+              <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-1 text-slate-100"><BadgeCheck size={13} aria-hidden="true" /> HACCP Compliant</span>
+            </div>
           </div>
           <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">NAVIGASI CEPAT</h3><div className="mt-3 flex flex-col gap-2 text-sm"><Link href="/" className={footerHoverClass}>Home Utama</Link><Link href="/katalog" className={footerHoverClass}>Katalog Peralatan</Link><a href={whatsappHref} target="_blank" rel="noreferrer" className={footerHoverClass}>Hubungi Tim B2B</a><Link href="/admin/login" className={footerHoverClass}>Portal Operasional Admin</Link></div></div>
           <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">KATEGORI PASOKAN</h3><div className="mt-3 flex flex-col gap-2 text-sm"><a href={whatsappHref} className={footerHoverClass}>Bahan Baku</a><a href={whatsappHref} className={footerHoverClass}>Perizinan</a><a href={whatsappHref} className={footerHoverClass}>Perawatan</a><a href={whatsappHref} className={footerHoverClass}>Peralatan</a></div></div>
-          <div><h3 className="text-sm font-extrabold uppercase tracking-wider text-white">HEAD OFFICE</h3><div className="mt-3 space-y-2 text-sm"><p className="flex gap-2"><MapPin size={15} className={`mt-0.5 shrink-0 ${footerAccentClass}`} />{settings?.alamat?.trim() || "Alamat belum diatur"}</p>{whatsappNumber ? <a href={`tel:+${whatsappNumber}`} className={`flex gap-2 ${footerHoverClass}`}><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`}/>+{whatsappNumber}</a> : <p className="flex gap-2"><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`}/>Nomor WhatsApp belum diatur</p>}{settings?.email?.trim() ? <a href={`mailto:${settings.email.trim()}`} className={footerHoverClass}>✉ {settings.email.trim()}</a> : <p className="flex gap-2">✉ Email belum diatur</p>}</div></div>
+          <div>
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-white">HEAD OFFICE</h3>
+            <div className="mt-3 space-y-2 text-sm">
+              <p className="flex gap-2"><MapPin size={15} className={`mt-0.5 shrink-0 ${footerAccentClass}`} />{settings?.alamat?.trim() || "Alamat belum diatur"}</p>
+              {whatsappNumber ? <a href={`tel:+${whatsappNumber}`} className={`flex gap-2 ${footerHoverClass}`}><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`} />+{whatsappNumber}</a> : <p className="flex gap-2"><MessageCircle size={15} className={`shrink-0 ${footerAccentClass}`} />Nomor WhatsApp belum diatur</p>}
+              {settings?.email?.trim() ? (
+                <a href={`mailto:${settings.email.trim()}`} className={`flex items-center gap-2 ${footerHoverClass}`}><Mail size={15} className={footerAccentClass} />{settings.email.trim()}</a>
+              ) : (
+                <p className="flex items-center gap-2"><Mail size={15} className={footerAccentClass} />Email belum diatur</p>
+              )}
+            </div>
+          </div>
         </div>
         <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-between gap-2 border-t border-white/60 pt-4 text-xs text-white/95 sm:flex-row"><span>{settings?.hak_cipta?.trim() || "Teks hak cipta belum diatur"}</span><span className="flex gap-4"><a href="#kontak" className={footerHoverClass}>Kebijakan Privasi B2B</a><a href="#kontak" className={footerHoverClass}>Syarat & Ketentuan</a></span></div>
       </footer>
@@ -818,13 +827,13 @@ export default function PublicCatalog({
         key={flyingItem.key}
         onAnimationEnd={() => setFlyingItem(null)}
         aria-hidden="true"
-        className="pointer-events-none fixed z-[60] flex h-12 w-12 items-center justify-center rounded-xl border border-white/80 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(15,23,42,.25)] ring-2 ring-[#2563EB]/20 animate-fly-to-cart"
+        className="pointer-events-none fixed z-[60] flex h-12 w-12 items-center justify-center rounded-xl border border-white/80 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(15,23,42,.25)] ring-2 ring-[var(--palette-primary)]/20 animate-fly-to-cart"
         style={{ left: flyingItem.left, top: flyingItem.top, "--fly-x": `${flyingItem.x}px`, "--fly-y": `${flyingItem.y}px` } as React.CSSProperties}
       >
         {flyingItem.image
           ? <img src={flyingItem.image} alt="" className="h-full w-full rounded-lg object-cover" />
-          : <ShoppingBag size={21} className="text-[#2563EB]" />}
-        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm">
+          : <ShoppingBag size={21} className="text-[var(--palette-primary)]" />}
+        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--palette-primary)] text-white shadow-sm">
           <Plus size={12} />
         </span>
       </div>}
@@ -834,7 +843,7 @@ export default function PublicCatalog({
         rel={settings?.nomor_whatsapp ? "noreferrer" : undefined}
         aria-label="Hubungi kami melalui WhatsApp"
         title="WhatsApp"
-        className="fixed bottom-[88px] right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:bg-[#1fa855]"
+        className="fixed bottom-[88px] right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--palette-whatsapp)] text-white shadow-xl transition hover:bg-[var(--palette-success)]"
       >
         <svg
           viewBox="0 0 448 512"
@@ -845,19 +854,19 @@ export default function PublicCatalog({
         </svg>
       </a>
       <button ref={cartButtonRef} onClick={() => setCartOpen(true)} className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-slate-800" aria-label={`Buka keranjang, ${page === "home" ? homeItemCount : itemCount} item`}>
-        <span key={`cart-icon-${cartPulseKey}`} className={cartPulseKey ? "animate-cart-arrival" : ""}><ShoppingBag size={16} /></span>Keranjang {(page === "home" ? homeItemCount : itemCount) > 0 && <span key={`cart-count-${cartPulseKey}`} className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0F2B5C] px-1 text-[12px] ${cartPulseKey ? "animate-cart-count" : ""}`}>{page === "home" ? homeItemCount : itemCount}</span>}
+        <span key={`cart-icon-${cartPulseKey}`} className={cartPulseKey ? "animate-cart-arrival" : ""}><ShoppingBag size={16} /></span>Keranjang {(page === "home" ? homeItemCount : itemCount) > 0 && <span key={`cart-count-${cartPulseKey}`} className={`flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--palette-primary-dark)] px-1 text-[12px] ${cartPulseKey ? "animate-cart-count" : ""}`}>{page === "home" ? homeItemCount : itemCount}</span>}
       </button>
 
       {cartOpen && page === "home" && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 sm:p-5" onMouseDown={(event) => event.target === event.currentTarget && setCartOpen(false)}>
         <aside className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#dbeafe] text-[#2563EB]"><ShoppingCart size={18} /></span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><ShoppingCart size={18} /></span>
               <div><h2 className="text-base font-black text-slate-900">Keranjang Permintaan Penawaran</h2><p className="mt-0.5 text-[11px] text-slate-500">{homeItemCount} item <span className="mx-1">•</span> {instanceName} B2B</p></div>
             </div>
             <button onClick={() => setCartOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup keranjang"><X size={17} /></button>
           </div>
-          {!homeCart.length ? <div className="py-14 text-center"><ShoppingBag className="mx-auto text-slate-300" size={42} /><p className="mt-4 text-base font-bold text-slate-800">Keranjang masih kosong</p><p className="mt-1 text-sm text-slate-500">Pilih produk atau layanan B2B yang ingin ditanyakan.</p><button className="mt-4 text-sm font-bold text-[#2563EB]" onClick={() => setCartOpen(false)}>Lanjut belanja</button></div> : <form onSubmit={checkoutHome} className="flex min-h-0 flex-1 flex-col">
+          {!homeCart.length ? <div className="py-14 text-center"><ShoppingBag className="mx-auto text-slate-300" size={42} /><p className="mt-4 text-base font-bold text-slate-800">Keranjang masih kosong</p><p className="mt-1 text-sm text-slate-500">Pilih produk atau layanan B2B yang ingin ditanyakan.</p><button className="mt-4 text-sm font-bold text-[var(--palette-primary)]" onClick={() => setCartOpen(false)}>Lanjut belanja</button></div> : <form onSubmit={checkoutHome} className="flex min-h-0 flex-1 flex-col">
             <div className="scrollbar-hide flex-1 overflow-y-auto px-5 py-4">
               <div className="space-y-2.5">
                 {homeCart.map(({ offer, quantity }) => <div key={offer.sku} className="rounded-lg border border-slate-100 bg-white p-3">
@@ -865,7 +874,7 @@ export default function PublicCatalog({
                     {offer.image ? (
                       <img src={offer.image} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
                     ) : (
-                      <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-md bg-[#e7edf4]" />
+                      <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-md bg-[var(--palette-border-muted)]" />
                     )}
                     <div className="min-w-0 flex-1">
                       <b className="block text-sm text-slate-900">{offer.title}</b>
@@ -878,7 +887,7 @@ export default function PublicCatalog({
                       </div>
                     </div>
                     <div className="flex w-[88px] flex-col items-end justify-between">
-                      <b className="text-[14px] text-[#2563EB]">{rupiah(offer.priceValue * quantity)}</b>
+                      <b className="text-[14px] text-[var(--palette-primary)]">{rupiah(offer.priceValue * quantity)}</b>
                       <button type="button" onClick={() => setHomeCart((items) => items.filter((item) => item.offer.sku !== offer.sku))} className="text-slate-400 hover:text-red-500" aria-label="Hapus item"><Trash2 size={14} /></button>
                     </div>
                   </div>
@@ -886,7 +895,7 @@ export default function PublicCatalog({
               </div>
               <div className="mt-3 rounded-lg border border-slate-100 p-3">
                 <div className="flex justify-between text-sm text-slate-600"><span>Subtotal permintaan ({homeItemCount} item)</span><b className="text-slate-800">{rupiah(homeTotal)}</b></div>
-                <div className="mt-2.5 flex justify-between border-t border-slate-100 pt-2.5"><span className="text-lg font-black text-slate-900">Total estimasi</span><b className="text-xl font-black text-[#2563EB]">{rupiah(homeTotal)}</b></div>
+                <div className="mt-2.5 flex justify-between border-t border-slate-100 pt-2.5"><span className="text-lg font-black text-slate-900">Total estimasi</span><b className="text-xl font-black text-[var(--palette-primary)]">{rupiah(homeTotal)}</b></div>
               </div>
               {error && <div role="alert" className="mt-3 rounded-md bg-red-50 p-2 text-[13px] text-red-700">{error}</div>}
               <div className="mt-3 grid gap-x-3 gap-y-2.5 sm:grid-cols-2">
@@ -906,7 +915,7 @@ export default function PublicCatalog({
             </div>
             <div className="grid grid-cols-[120px_1fr] gap-2 border-t border-slate-100 px-5 py-3">
               <button type="button" onClick={() => setCartOpen(false)} className="flex h-10 items-center justify-center gap-1.5 rounded-md border border-slate-200 text-[12px] font-bold text-slate-700 hover:bg-slate-50"><ArrowRight size={14} className="rotate-180" />Lanjut belanja</button>
-              <button type="submit" disabled={submitting} className="flex h-10 items-center justify-center gap-2 rounded-md bg-[#2563EB] text-[12px] font-bold text-white hover:bg-[#0b2148] disabled:opacity-60"><MessageCircle size={14} />{submitting ? "Menyimpan pesanan..." : "Kirim Permintaan via WhatsApp"}</button>
+              <button type="submit" disabled={submitting} className="flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--palette-primary)] text-[12px] font-bold text-white hover:bg-[var(--palette-primary-hover)] disabled:opacity-60"><MessageCircle size={14} />{submitting ? "Menyimpan pesanan..." : "Kirim Permintaan via WhatsApp"}</button>
             </div>
           </form>}
         </aside>
@@ -916,18 +925,18 @@ export default function PublicCatalog({
         <aside className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#dbeafe] text-[#2563EB]"><ShoppingCart size={18} /></span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]"><ShoppingCart size={18} /></span>
               <div><h2 className="text-base font-black text-slate-900">Keranjang</h2><p className="mt-0.5 text-[11px] text-slate-500">{itemCount} item <span className="mx-1">•</span> E-Katalog MBG <span className="mx-1">•</span> Respon cepat</p></div>
             </div>
             {cart.length === 0 && <button onClick={() => setCartOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup keranjang"><X size={17} /></button>}
           </div>
           <div className="scrollbar-hide flex-1 overflow-y-auto px-5 py-4">
-            {!cart.length ? <div className="py-14 text-center"><ShoppingBag className="mx-auto text-slate-300" size={42} /><p className="mt-4 text-base font-bold text-slate-800">Keranjang masih kosong</p><p className="mt-1 text-sm text-slate-500">Tambahkan produk atau layanan dari katalog.</p><button className="mt-4 text-sm font-bold text-[#2563EB]" onClick={() => setCartOpen(false)}>Lanjut belanja</button></div> : <>
+            {!cart.length ? <div className="py-14 text-center"><ShoppingBag className="mx-auto text-slate-300" size={42} /><p className="mt-4 text-base font-bold text-slate-800">Keranjang masih kosong</p><p className="mt-1 text-sm text-slate-500">Tambahkan produk atau layanan dari katalog.</p><button className="mt-4 text-sm font-bold text-[var(--palette-primary)]" onClick={() => setCartOpen(false)}>Lanjut belanja</button></div> : <>
               <div className="space-y-2.5">
                 {cart.map(({ product, quantity }) => (
                   <div key={product.id} className="rounded-lg border border-slate-100 bg-white p-3">
                     <div className="flex gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#dbeafe] text-[#2563EB]">{product.foto_url ? <img src={product.foto_url} alt="" referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='100%25' height='100%25' fill='%23edf2ff'/%3E%3C/svg%3E"; img.onerror = null; }} className="h-full w-full object-cover" /> : <Utensils size={21} />}</div>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--palette-primary-soft)] text-[var(--palette-primary)]">{product.foto_url ? <img src={product.foto_url} alt="" referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget as HTMLImageElement; img.src = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='100%25' height='100%25' fill='%23edf2ff'/%3E%3C/svg%3E"; img.onerror = null; }} className="h-full w-full object-cover" /> : <Utensils size={21} />}</div>
                       <div className="min-w-0 flex-1">
                         <b className="block truncate text-sm text-slate-900">{product.nama_produk}</b>
                         <p className="mt-0.5 text-xs text-slate-500">SKU: {product.kode_produk}</p>
@@ -941,7 +950,7 @@ export default function PublicCatalog({
                         </div>
                       </div>
                       <div className="flex w-[88px] flex-col items-end justify-between">
-                        <b className="text-[14px] text-[#2563EB]">{getCartLineSubtotal(product, quantity)}</b>
+                        <b className="text-[14px] text-[var(--palette-primary)]">{getCartLineSubtotal(product, quantity)}</b>
                         <button onClick={() => setCart((items) => items.filter((item) => item.product.id !== product.id))} className="text-slate-400 hover:text-red-500" aria-label="Hapus item"><Trash2 size={14} /></button>
                       </div>
                     </div>
@@ -950,11 +959,11 @@ export default function PublicCatalog({
               </div>
               <div className="mt-3 rounded-lg border border-slate-100 p-3">
                 <div className="flex justify-between text-sm text-slate-600"><span>Subtotal pesanan ({itemCount} item)</span><b className="text-slate-800">{cartTotalLabel}</b></div>
-                <div className="mt-2.5 flex justify-between border-t border-slate-100 pt-2.5"><span className="text-lg font-black text-slate-900">Total estimasi</span><b className="text-xl font-black text-[#2563EB]">{cartTotalLabel}</b></div>
+                <div className="mt-2.5 flex justify-between border-t border-slate-100 pt-2.5"><span className="text-lg font-black text-slate-900">Total estimasi</span><b className="text-xl font-black text-[var(--palette-primary)]">{cartTotalLabel}</b></div>
               </div>
-              <div className="mt-3 flex gap-2 rounded-md bg-[#edf2ff] px-3 py-2.5 text-[11px] leading-4 text-slate-600"><BadgeCheck size={14} className="shrink-0 text-[#2563EB]" /><p>Pesan berisi produk, jumlah, dan estimasi harga. Untuk produk berharga rentang, Admin akan mengonfirmasi harga final.</p></div>
+              <div className="mt-3 flex gap-2 rounded-md bg-[var(--palette-primary-pale)] px-3 py-2.5 text-[11px] leading-4 text-slate-600"><BadgeCheck size={14} className="shrink-0 text-[var(--palette-primary)]" /><p>Pesan berisi produk, jumlah, dan estimasi harga. Untuk produk berharga rentang, Admin akan mengonfirmasi harga final.</p></div>
               <form onSubmit={checkout} className="mt-3 overflow-hidden rounded-lg border border-slate-100 bg-white">
-                <h3 className="flex items-center gap-2 bg-[#dbeafe] px-3.5 py-2.5 text-[13px] font-black text-[#2563EB]"><ShoppingBag size={14} /> Informasi pemesan / lembaga</h3>
+                <h3 className="flex items-center gap-2 bg-[var(--palette-primary-soft)] px-3.5 py-2.5 text-[13px] font-black text-[var(--palette-primary)]"><ShoppingBag size={14} /> Informasi pemesan / lembaga</h3>
                 {error && <div className="mt-3 rounded-md bg-red-50 p-2 text-[12px] text-red-700">{error}</div>}
                 <div className="grid gap-x-3 gap-y-2.5 p-3.5 sm:grid-cols-2">
                   <label className="block text-[11px] font-bold leading-4 text-slate-600">Nama pemesan *
@@ -975,7 +984,7 @@ export default function PublicCatalog({
           </div>
           {cart.length > 0 && <div className="grid grid-cols-[120px_1fr] gap-2 border-t border-slate-100 px-5 py-3">
             <button onClick={() => setCartOpen(false)} className="flex h-10 items-center justify-center gap-1.5 rounded-md border border-slate-200 text-[12px] font-bold text-slate-700 hover:bg-slate-50"><ArrowRight size={14} className="rotate-180" />Lanjut belanja</button>
-            <button disabled={submitting} onClick={() => { const formElement = document.querySelector<HTMLFormElement>("aside form"); formElement?.requestSubmit(); }} className="flex h-10 items-center justify-center gap-2 rounded-md bg-[#2563EB] text-[12px] font-bold text-white hover:bg-[#0b2148] disabled:opacity-60"><MessageCircle size={14} />{submitting ? "Menyimpan pesanan..." : "Order via WhatsApp"}</button>
+            <button disabled={submitting} onClick={() => { const formElement = document.querySelector<HTMLFormElement>("aside form"); formElement?.requestSubmit(); }} className="flex h-10 items-center justify-center gap-2 rounded-md bg-[var(--palette-primary)] text-[12px] font-bold text-white hover:bg-[var(--palette-primary-hover)] disabled:opacity-60"><MessageCircle size={14} />{submitting ? "Menyimpan pesanan..." : "Order via WhatsApp"}</button>
           </div>}
         </aside>
       </div>}

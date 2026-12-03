@@ -14,10 +14,11 @@ import {
   BookOpen, CircleHelp, Lightbulb, Network, ImageOff, Package, CircleCheck,
   Images, Clock, ScanEye, Eye, GitMerge, ChartPie, SlidersHorizontal,
   ShieldCheck, CloudUpload, Download, Trash2, Save, ChevronDown, X, Copy,
-  EyeOff, RotateCcw,
+  EyeOff,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { api } from "@/lib/types";
+import ResetSearchButton from "@/components/admin/ResetSearchButton";
 
 type Summary = {
   total: number;
@@ -415,7 +416,6 @@ export default function ImageFinderPage() {
           limit,
           candidates,
           force: false,
-          ignoreSelection: overrides?.ignoreSelection ?? false,
           keyword: keyword.trim() || undefined,
           autoSelect: overrides?.autoSelect ?? autoSelect,
         };
@@ -809,7 +809,7 @@ export default function ImageFinderPage() {
       : apiKeyStatus === null || availableQuota === null
         ? {
           text: "Status / Kuota Belum Tersedia",
-          cls: "bg-slate-100 text-slate-600",
+          cls: "bg-admin-neutral text-admin-text-muted",
         }
         : availableQuota <= 0
           ? {
@@ -823,7 +823,7 @@ export default function ImageFinderPage() {
             }
             : {
               text: "Node SerpApi: Siap",
-              cls: "bg-cyan-100 text-teal-800",
+              cls: "bg-admin-secondary-soft text-admin-primary",
             };
   const guideSteps = [
     ["Cek Sisa Kuota", "Pastikan kuota bulanan SerpApi mencukupi sebelum menjalankan batch baru."],
@@ -834,12 +834,12 @@ export default function ImageFinderPage() {
     ["Ulangi Siklus", "Lanjutkan hingga produk tanpa foto selesai diproses atau kuota habis."],
   ];
   const stats = [
-    { label: "Total Produk", value: summary?.total, icon: Package, tone: "bg-slate-100 text-slate-700", note: "SKU terdata di database" },
-    { label: "Tanpa Foto", value: summary?.withoutPhoto, icon: ImageOff, tone: "bg-cyan-100 text-cyan-800", note: summary ? `${pctText(percent(summary.withoutPhoto, totalCount))} dari total` : "Menunggu data" },
-    { label: "Sudah Foto", value: summary?.withPhoto, icon: CircleCheck, tone: "bg-emerald-100 text-emerald-700", note: summary ? `${pctText(coverage)} terpetakan` : "Menunggu data" },
+    { label: "Total Produk", value: summary?.total, icon: Package, tone: "bg-admin-neutral text-admin-text", note: "SKU terdata di database" },
+    { label: "Tanpa Foto", value: summary?.withoutPhoto, icon: ImageOff, tone: "bg-admin-secondary-soft text-admin-primary", note: summary ? `${pctText(percent(summary.withoutPhoto, totalCount))} dari total` : "Menunggu data" },
+    { label: "Sudah Foto", value: summary?.withPhoto, icon: CircleCheck, tone: "bg-emerald-100 text-admin-success", note: summary ? `${pctText(coverage)} terpetakan` : "Menunggu data" },
     { label: "Sudah Dicari", value: summary?.searched, icon: Images, tone: "bg-orange-100 text-orange-700", note: summary ? `${pctText(percent(summary.searched, totalCount))} dari total` : "Menunggu data" },
     { label: "Belum Dicari", value: summary?.notSearched, icon: Clock, tone: "bg-violet-100 text-violet-700", note: "Antrean belum dicari" },
-    { label: "Menunggu Review", value: summary?.menungguReview, icon: ScanEye, tone: "bg-cyan-100 text-cyan-800", note: "" },
+    { label: "Menunggu Review", value: summary?.menungguReview, icon: ScanEye, tone: "bg-admin-secondary-soft text-admin-primary", note: "" },
   ];
   const keywordTotal = duplicates?.commonKeywords.reduce((sum, item) => sum + item.count, 0);
   const keywords = duplicates?.commonKeywords ?? [];
@@ -876,9 +876,9 @@ export default function ImageFinderPage() {
   return (
     <div className="min-h-screen min-w-0 space-y-5 bg-admin-neutral p-3 sm:p-5 lg:p-6 2xl:p-7">
       {/* Header & panduan */}
-      <section className="rounded-2xl border border-admin-border bg-gradient-to-r from-white via-[#f5fafc] to-[#dff4fa] p-4 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-admin-border bg-gradient-to-r from-admin-surface via-admin-neutral-muted to-admin-secondary-soft p-4 shadow-sm sm:p-6">
         <div className="flex items-start gap-3 sm:gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-admin-primary sm:h-14 sm:w-14">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-admin-neutral text-admin-primary sm:h-14 sm:w-14">
             <ImageIcon size={27} />
           </div>
           <div className="min-w-0 flex-1">
@@ -892,20 +892,20 @@ export default function ImageFinderPage() {
           <span className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${status.cls}`}><span className="h-2 w-2 rounded-full bg-current" />{status.text}</span>
         </div>
         {showGuide && (
-          <div id="image-finder-guide" className="mt-5 rounded-xl bg-[#edf2f5] p-3 sm:p-4 lg:p-5">
+          <div id="image-finder-guide" className="mt-5 rounded-xl bg-admin-neutral p-3 sm:p-4 lg:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className={heading}><BookOpen size={18} className="shrink-0 text-teal-700" />Panduan Cepat Otomasi Pencarian</h2>
+              <h2 className={heading}><BookOpen size={18} className="shrink-0 text-admin-tertiary" />Panduan Cepat Otomasi Pencarian</h2>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-admin-text-muted">6 Langkah Operasional</span>
             </div>
             <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {guideSteps.map(([title, description], i) => (
-                <li key={title} className="flex min-w-0 items-start gap-3 rounded-xl border border-white bg-white p-3 sm:p-4">
+                <li key={title} className="flex min-w-0 items-start gap-3 rounded-xl border border-admin-surface bg-admin-surface p-3 sm:p-4">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-admin-primary text-xs font-bold text-white">{i + 1}</span>
                   <div className="min-w-0"><h3 className="text-sm font-bold leading-snug text-admin-text">{title}</h3><p className="mt-1 text-xs leading-relaxed text-admin-text-muted">{description}</p></div>
                 </li>
               ))}
             </ol>
-            <div className="mt-3 flex items-start gap-2 rounded-lg bg-cyan-100/70 p-3 text-xs leading-relaxed text-teal-800"><Lightbulb size={17} className="shrink-0" /><p><b>Tip Operasional:</b> Pilih kategori spesifik dan/atau kata kunci tambahan. Sistem memprioritaskan produk tanpa foto secara otomatis.</p></div>
+            <div className="mt-3 flex items-start gap-2 rounded-lg bg-admin-secondary-soft p-3 text-xs leading-relaxed text-admin-primary"><Lightbulb size={17} className="shrink-0" /><p><b>Tip Operasional:</b> Pilih kategori spesifik dan/atau kata kunci tambahan. Sistem memprioritaskan produk tanpa foto secara otomatis.</p></div>
           </div>
         )}
       </section>
@@ -915,8 +915,8 @@ export default function ImageFinderPage() {
         {stats.map(({ label, value, icon: Icon, tone, note }, i) => (
           <div key={label} className="min-w-0 rounded-xl border border-admin-border bg-admin-surface p-3 shadow-sm sm:p-4">
             <div className="flex items-start justify-between gap-1.5"><p className="min-w-0 text-xs font-semibold leading-snug text-admin-text-muted">{label}</p><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon size={17} /></span></div>
-            <div className="mt-3 flex flex-wrap items-center gap-2"><p className="text-2xl font-extrabold tracking-tight text-admin-text tabular-nums">{fmt(value)}</p>{i === 1 && summary && totalCount > 0 && summary.withoutPhoto === 0 && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">Lengkap</span>}</div>
-            {i === 5 ? <p className="mt-1 text-[11px] leading-relaxed"><span className="text-red-700">Gagal: {fmt(summary?.gagal)}</span><span className="ml-2 text-admin-text-muted">N/F: {fmt(summary?.tidakDitemukan)}</span></p> : <p className={`mt-1 text-[11px] leading-relaxed ${i === 2 ? "text-emerald-700" : "text-admin-text-muted"}`}>{note}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-2"><p className="text-2xl font-extrabold tracking-tight text-admin-text tabular-nums">{fmt(value)}</p>{i === 1 && summary && totalCount > 0 && summary.withoutPhoto === 0 && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-admin-success">Lengkap</span>}</div>
+            {i === 5 ? <p className="mt-1 text-[11px] leading-relaxed"><span className="text-red-700">Gagal: {fmt(summary?.gagal)}</span><span className="ml-2 text-admin-text-muted">N/F: {fmt(summary?.tidakDitemukan)}</span></p> : <p className={`mt-1 text-[11px] leading-relaxed ${i === 2 ? "text-admin-success" : "text-admin-text-muted"}`}>{note}</p>}
           </div>
         ))}
       </section>
@@ -924,7 +924,7 @@ export default function ImageFinderPage() {
       {/* Analisis nama dan status kategori */}
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className={card}>
-          <div className="flex flex-wrap items-start justify-between gap-2"><h2 className={`${heading} flex-1`}><GitMerge size={19} className="shrink-0 text-teal-700" />Produk dengan Nama Sama &amp; Analisis Kata Kunci</h2><span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">Dedup Engine</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-2"><h2 className={`${heading} flex-1`}><GitMerge size={19} className="shrink-0 text-admin-tertiary" />Produk dengan Nama Sama &amp; Analisis Kata Kunci</h2><span className="rounded-lg bg-admin-neutral px-2 py-1 text-[10px] font-semibold text-admin-text-muted">Dedup Engine</span></div>
           {duplicates ? (
             <>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -957,9 +957,9 @@ export default function ImageFinderPage() {
                   <div
                     key={label}
                     title={tooltip}
-                    className="flex h-full min-w-0 flex-col rounded-xl border border-slate-200/60 bg-admin-neutral p-3 transition-colors hover:border-teal-200"
+                    className="flex h-full min-w-0 flex-col rounded-xl border border-admin-border bg-admin-neutral p-3 transition-colors hover:border-admin-secondary"
                   >
-                    <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-teal-700">
+                    <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-admin-surface text-admin-tertiary">
                       <Icon size={17} strokeWidth={1.8} />
                     </div>
                     <p className="min-h-[32px] flex-1 text-[11px] font-medium leading-4 text-admin-text-muted">
@@ -976,12 +976,12 @@ export default function ImageFinderPage() {
                   <thead className="sticky top-0 bg-admin-neutral-muted text-[10px] uppercase tracking-wide text-admin-text-muted"><tr><th className="px-3 py-3">Nama Produk</th><th className="px-2 py-3 text-center">Jumlah</th><th className="px-2 py-3 text-center">Sudah Dicari</th><th className="px-2 py-3 text-center">Punya Foto</th><th className="px-2 py-3 text-center">Relevansi</th><th className="px-2 py-3 text-center">Aksi</th></tr></thead>
                   <tbody className="divide-y divide-admin-border">
                     {duplicates.groups.length ? duplicates.groups.map(group => (
-                      <tr key={group.name} className="hover:bg-white/70"><td className="px-3 py-3 font-semibold text-admin-text">{group.name}</td><td className="px-2 py-3 text-center">{fmt(group.total)}</td><td className="px-2 py-3 text-center text-admin-text-muted">{fmt(group.searched)}</td><td className="px-2 py-3 text-center font-semibold text-emerald-700">{fmt(group.withPhoto)}</td><td className="px-2 py-3 text-center text-admin-text-muted" title="API grup belum menyediakan skor relevansi">—</td><td className="px-2 py-3 text-center"><button type="button" onClick={() => openAudit(group.name)} title={`Lihat produk: ${group.name}`} aria-label={`Lihat produk ${group.name}`} className="rounded-md p-1.5 text-admin-primary hover:bg-white"><Eye size={17} /></button></td></tr>
+                      <tr key={group.name} className="hover:bg-admin-surface/70"><td className="px-3 py-3 font-semibold text-admin-text">{group.name}</td><td className="px-2 py-3 text-center">{fmt(group.total)}</td><td className="px-2 py-3 text-center text-admin-text-muted">{fmt(group.searched)}</td><td className="px-2 py-3 text-center font-semibold text-admin-success">{fmt(group.withPhoto)}</td><td className="px-2 py-3 text-center text-admin-text-muted" title="API grup belum menyediakan skor relevansi">—</td><td className="px-2 py-3 text-center"><button type="button" onClick={() => openAudit(group.name)} title={`Lihat produk: ${group.name}`} aria-label={`Lihat produk ${group.name}`} className="rounded-md p-1.5 text-admin-primary hover:bg-admin-surface"><Eye size={17} /></button></td></tr>
                     )) : <tr><td colSpan={6} className="px-3 py-8 text-center text-admin-text-muted">Tidak ada produk dengan nama yang sama.</td></tr>}
                   </tbody>
                 </table>
               </div>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[11px] font-bold uppercase tracking-wide text-admin-text-muted">Kata Kunci Terpopuler &amp; Status Kelengkapan</h3>{keywords.length > 5 && <button type="button" onClick={() => setShowAllKeywords(v => !v)} className="text-xs font-semibold text-teal-700 hover:underline">{showAllKeywords ? "Ringkas" : `Lihat semua (${keywords.length})`}</button>}</div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[11px] font-bold uppercase tracking-wide text-admin-text-muted">Kata Kunci Terpopuler &amp; Status Kelengkapan</h3>{keywords.length > 5 && <button type="button" onClick={() => setShowAllKeywords(v => !v)} className="text-xs font-semibold text-admin-tertiary hover:underline">{showAllKeywords ? "Ringkas" : `Lihat semua (${keywords.length})`}</button>}</div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {shownKeywords.map(item => <button key={item.keyword} type="button" onClick={() => searchByKeyword(item.keyword)} disabled={running || !canSearch || importing || readingFile || checkingImages || exporting || item.withoutPhoto === 0} title={`Cari dan simpan otomatis untuk produk ${item.keyword} yang belum punya foto`} className="rounded-full bg-admin-neutral px-3 py-1.5 text-left text-xs text-admin-text hover:bg-admin-neutral-muted disabled:cursor-not-allowed disabled:opacity-60"><b>{item.keyword}</b> <span className="text-admin-text-muted">({fmt(item.count)} item, {fmt(item.withoutPhoto)} tanpa foto)</span></button>)}
                 {!keywords.length && <p className="text-xs text-admin-text-muted">Belum ada kata kunci yang berulang.</p>}
@@ -991,16 +991,16 @@ export default function ImageFinderPage() {
         </section>
 
         <section className={`${card} flex flex-col`}>
-          <div className="flex flex-wrap items-start justify-between gap-2"><h2 className={heading}><Network size={19} className="shrink-0 text-teal-700" />Status Foto per Kategori</h2><span className="rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">{summary && totalCount > 0 ? `${pctText(coverage)} Selesai` : "Belum tersedia"}</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-2"><h2 className={heading}><Network size={19} className="shrink-0 text-admin-tertiary" />Status Foto per Kategori</h2><span className="rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-admin-success">{summary && totalCount > 0 ? `${pctText(coverage)} Selesai` : "Belum tersedia"}</span></div>
           <p className="mt-2 text-xs leading-relaxed text-admin-text-muted">Distribusi kepemilikan aset visual katalog pada setiap klasifikasi master barang.</p>
           <div className="mt-4 space-y-3">
             {categories.map(category => {
               const value = percent(category.withPhoto, category.total);
-              return <div key={category.id} className="rounded-lg bg-admin-neutral p-3"><div className="flex flex-wrap items-center justify-between gap-1"><h3 className="text-xs font-bold text-admin-text">{category.nama_kategori}</h3><span className="text-xs font-bold text-emerald-700 tabular-nums">{fmt(category.withPhoto)} / {fmt(category.total)}</span></div><div role="progressbar" aria-label={`Kelengkapan foto ${category.nama_kategori}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${value}%` }} /></div><div className="mt-2 flex flex-wrap justify-between gap-1 text-[11px] text-admin-text-muted"><span>Tanpa foto: {fmt(category.withoutPhoto)}</span><span>Punya foto: {fmt(category.withPhoto)} ({pctText(value)})</span></div></div>;
+              return <div key={category.id} className="rounded-lg bg-admin-neutral p-3"><div className="flex flex-wrap items-center justify-between gap-1"><h3 className="text-xs font-bold text-admin-text">{category.nama_kategori}</h3><span className="text-xs font-bold text-admin-success tabular-nums">{fmt(category.withPhoto)} / {fmt(category.total)}</span></div><div role="progressbar" aria-label={`Kelengkapan foto ${category.nama_kategori}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="mt-2 h-2 overflow-hidden rounded-full bg-admin-border"><div className="h-full rounded-full bg-admin-success transition-all" style={{ width: `${value}%` }} /></div><div className="mt-2 flex flex-wrap justify-between gap-1 text-[11px] text-admin-text-muted"><span>Tanpa foto: {fmt(category.withoutPhoto)}</span><span>Punya foto: {fmt(category.withPhoto)} ({pctText(value)})</span></div></div>;
             })}
             {!categories.length && <p className="rounded-lg bg-admin-neutral p-4 text-sm text-admin-text-muted">Data kategori belum tersedia.</p>}
           </div>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5 text-[11px] text-admin-text-muted"><span>Data mengikuti pembaruan API</span><button type="button" onClick={() => openAudit()} className="inline-flex items-center gap-1 font-bold text-teal-700 hover:underline">Audit Selengkapnya <ChevronRight size={15} /></button></div>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5 text-[11px] text-admin-text-muted"><span>Data mengikuti pembaruan API</span><button type="button" onClick={() => openAudit()} className="inline-flex items-center gap-1 font-bold text-admin-tertiary hover:underline">Audit Selengkapnya <ChevronRight size={15} /></button></div>
         </section>
       </div>
 
@@ -1009,7 +1009,7 @@ export default function ImageFinderPage() {
         <section className={card} aria-label="Audit produk">
           <div className="flex items-center justify-between gap-3">
             <h2 className={heading}>
-              <Eye size={19} className="text-teal-700" />
+              <Eye size={19} className="text-admin-tertiary" />
               Audit Produk &amp; Kandidat Gambar
             </h2>
 
@@ -1024,7 +1024,7 @@ export default function ImageFinderPage() {
           </div>
           <p className="mt-2 text-xs text-admin-text-muted">Hasil berdasarkan pencarian nama, status, dan kategori yang dipilih. Skor ditampilkan per kandidat, bukan per grup.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold text-admin-text-muted">Cari produk<input className="field mt-1 w-full" type="search" autoComplete="off" value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setPage(1); }} placeholder="Nama / kode produk" /></label><label className="text-xs font-semibold text-admin-text-muted">Status<select className="field mt-1 w-full" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }}>{STATUS_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div>
-          {loadingProducts ? <p className="mt-4 text-sm text-admin-text-muted">Memuat produk...</p> : productError ? <p className="mt-4 text-sm text-red-700">{productError}</p> : products.length ? <div className="mt-4 grid gap-3 lg:grid-cols-2">{products.map(product => <article key={product.id} className="min-w-0 rounded-xl border border-admin-border p-3"><div className="flex items-start gap-3">{product.foto_url ? <SafeImg key={product.foto_url} src={product.foto_url} alt={product.nama_produk} className="h-16 w-16 shrink-0 rounded-lg object-contain" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-admin-neutral text-admin-text-muted"><ImageOff size={22} /></div>}<div className="min-w-0"><p className="break-words text-sm font-bold text-admin-text">{product.nama_produk}</p><p className="break-words text-xs text-admin-text-muted">{product.kode_produk}</p><p className="mt-1 text-xs text-admin-text-muted">{STATUS_LABEL[product.pencarian?.status ?? "belum_dicari"] ?? product.pencarian?.status}</p></div></div>{product.kandidat.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{product.kandidat.map(c => <div key={c.id} className="w-24 rounded-lg bg-admin-neutral p-1.5"><SafeImg key={c.thumbnail_url || c.image_url} src={c.thumbnail_url || c.image_url} alt={c.judul ?? product.nama_produk} className="h-16 w-full rounded object-contain" /><p className="mt-1 text-[10px] text-admin-text">{fmt(c.relevansi)} · {relevanceLabel(c.relevansi)}</p>{c.dipilih && <p className="text-[10px] font-bold text-emerald-700">Dipilih</p>}</div>)}</div>}<div className="mt-3 flex flex-wrap gap-2">{product.kandidat.some(c => c.dipilih) && <button type="button" disabled={running} onClick={() => void applySame(product).catch(e => Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal menerapkan foto.", "error"))} className={secondary}>Terapkan ke nama sama</button>}{(["dilewati", "tidak_ditemukan", "belum_dicari"] as const).map(s => <button key={s} type="button" disabled={running} onClick={() => void markStatus(product.id, s).catch(e => Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal mengubah status.", "error"))} className={secondary}>{s === "belum_dicari" ? "Reset status" : STATUS_LABEL[s]}</button>)}</div></article>)}</div> : <p className="mt-4 text-sm text-admin-text-muted">Tidak ada produk yang cocok.</p>}
+          {loadingProducts ? <p className="mt-4 text-sm text-admin-text-muted">Memuat produk...</p> : productError ? <p className="mt-4 text-sm text-red-700">{productError}</p> : products.length ? <div className="mt-4 grid gap-3 lg:grid-cols-2">{products.map(product => <article key={product.id} className="min-w-0 rounded-xl border border-admin-border p-3"><div className="flex items-start gap-3">{product.foto_url ? <SafeImg key={product.foto_url} src={product.foto_url} alt={product.nama_produk} className="h-16 w-16 shrink-0 rounded-lg object-contain" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-admin-neutral text-admin-text-muted"><ImageOff size={22} /></div>}<div className="min-w-0"><p className="break-words text-sm font-bold text-admin-text">{product.nama_produk}</p><p className="break-words text-xs text-admin-text-muted">{product.kode_produk}</p><p className="mt-1 text-xs text-admin-text-muted">{STATUS_LABEL[product.pencarian?.status ?? "belum_dicari"] ?? product.pencarian?.status}</p></div></div>{product.kandidat.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{product.kandidat.map(c => <div key={c.id} className="w-24 rounded-lg bg-admin-neutral p-1.5"><SafeImg key={c.thumbnail_url || c.image_url} src={c.thumbnail_url || c.image_url} alt={c.judul ?? product.nama_produk} className="h-16 w-full rounded object-contain" /><p className="mt-1 text-[10px] text-admin-text">{fmt(c.relevansi)} · {relevanceLabel(c.relevansi)}</p>{c.dipilih && <p className="text-[10px] font-bold text-admin-success">Dipilih</p>}</div>)}</div>}<div className="mt-3 flex flex-wrap gap-2">{product.kandidat.some(c => c.dipilih) && <button type="button" disabled={running} onClick={() => void applySame(product).catch(e => Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal menerapkan foto.", "error"))} className={secondary}>Terapkan ke nama sama</button>}{(["dilewati", "tidak_ditemukan", "belum_dicari"] as const).map(s => <button key={s} type="button" disabled={running} onClick={() => void markStatus(product.id, s).catch(e => Swal.fire("Gagal", e instanceof Error ? e.message : "Gagal mengubah status.", "error"))} className={secondary}>{s === "belum_dicari" ? "Reset status" : STATUS_LABEL[s]}</button>)}</div></article>)}</div> : <p className="mt-4 text-sm text-admin-text-muted">Tidak ada produk yang cocok.</p>}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-admin-text-muted">
             <span>{fmt(total)} produk · Halaman {currentPage} / {totalPages}</span>
             <nav aria-label="Pagination audit produk" className="flex flex-wrap items-center gap-1.5">
@@ -1057,8 +1057,8 @@ export default function ImageFinderPage() {
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-stretch">
         <section className={`${card} flex flex-col`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className={heading}><SlidersHorizontal size={19} className="shrink-0 text-teal-700" />Konfigurasi Batch Otomatis</h2>
-            <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
+            <h2 className={heading}><SlidersHorizontal size={19} className="shrink-0 text-admin-tertiary" />Konfigurasi Batch Otomatis</h2>
+            <span className="rounded-md bg-admin-neutral px-2 py-1 text-[10px] font-semibold text-admin-text-muted">
               Engine SerpApi
             </span> </div>
           <p className="mt-3 text-xs leading-relaxed text-admin-text-muted">Default aman: 10 produk per batch, 5 kandidat per produk, 5 request bersamaan untuk menjaga kuota dan menghindari rate limiting.</p>
@@ -1107,16 +1107,10 @@ export default function ImageFinderPage() {
                   Keyword Tambahan (Opsional)
                 </label>
 
-                <button
-                  type="button"
-                  onClick={() => setKeyword("")}
+                <ResetSearchButton
+                  onReset={() => setKeyword("")}
                   disabled={running || !keyword.trim()}
-                  aria-label="Reset keyword tambahan"
-                  title="Reset keyword tambahan"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-admin-border bg-admin-neutral text-admin-text-muted transition-colors hover:bg-admin-neutral-muted disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <RotateCcw size={15} />
-                </button>
+                />
               </div>
 
               <div className="relative mt-1.5">
@@ -1139,8 +1133,8 @@ export default function ImageFinderPage() {
               </div>
             </div>
           </div>
-          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-admin-neutral p-3"><input type="checkbox" checked={autoSelect} disabled={running} onChange={e => setAutoSelect(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#12335b]" /><span className="min-w-0"><span className="block text-sm font-bold text-admin-text">Mode Otomatis</span><span className="mt-1 block text-xs leading-relaxed text-admin-text-muted">Simpan gambar relevansi tinggi (≥60) secara otomatis ke master produk tanpa review manual.</span></span></label>
-          <button type="button" onClick={() => setShowAdvanced(v => !v)} aria-expanded={showAdvanced} aria-controls="image-finder-advanced" className="mt-4 flex items-start gap-1.5 self-start text-left text-xs font-semibold text-teal-700 hover:underline">
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-admin-neutral p-3"><input type="checkbox" checked={autoSelect} disabled={running} onChange={e => setAutoSelect(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-admin-primary" /><span className="min-w-0"><span className="block text-sm font-bold text-admin-text">Mode Otomatis</span><span className="mt-1 block text-xs leading-relaxed text-admin-text-muted">Simpan gambar relevansi tinggi (≥60) secara otomatis ke master produk tanpa review manual.</span></span></label>
+          <button type="button" onClick={() => setShowAdvanced(v => !v)} aria-expanded={showAdvanced} aria-controls="image-finder-advanced" className="mt-4 flex items-start gap-1.5 self-start text-left text-xs font-semibold text-admin-tertiary hover:underline">
             <ChevronDown size={16} className={`shrink-0 transition-transform ${showAdvanced ? "rotate-180" : ""}`} />{showAdvanced
               ? "Sembunyikan Pengaturan Lanjutan"
               : "Tampilkan Pengaturan Lanjutan (Batch, Kandidat, Concurrency)"}</button>
@@ -1153,22 +1147,22 @@ export default function ImageFinderPage() {
                 <br />Antrean memproses produk yang belum selesai secara otomatis.</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => { void loadSummary(); void loadProducts(); void loadApiKey(); void loadDuplicates(); void loadCategories(); }} className={secondary}><RefreshCw size={16} />Refresh Data</button>
-                {!running ? <button type="button" onClick={() => void runSearch()} disabled={!canSearch || importing || readingFile || checkingImages || exporting} className={`${btn} bg-[#c4470c] text-white shadow-sm hover:bg-[#a73b0a]`}><Play size={16} />Mulai Pencarian Otomatis</button> : <><button type="button" onClick={paused ? resume : pause} className={primary}>{paused ? <Play size={16} /> : <Pause size={16} />}{paused ? "Resume" : "Pause"}</button><button type="button" onClick={cancel} disabled={cancelRequested} className={`${btn} bg-red-600 text-white hover:bg-red-700`}><Square size={16} />{cancelRequested ? "Membatalkan..." : "Cancel"}</button></>}
+                {!running ? <button type="button" onClick={() => void runSearch()} disabled={!canSearch || importing || readingFile || checkingImages || exporting} className={`${primary} shadow-sm`}><Play size={16} />Mulai Pencarian Otomatis</button> : <><button type="button" onClick={paused ? resume : pause} className={primary}>{paused ? <Play size={16} /> : <Pause size={16} />}{paused ? "Resume" : "Pause"}</button><button type="button" onClick={cancel} disabled={cancelRequested} className={`${btn} bg-red-600 text-white hover:bg-red-700`}><Square size={16} />{cancelRequested ? "Membatalkan..." : "Cancel"}</button></>}
               </div>
             </div>
           </div>
-          {(running || progress.processed > 0) && <div className="mt-4 rounded-xl border border-admin-border bg-admin-neutral p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-admin-text">Progress Pencarian</h3><span className="text-xs text-admin-text-muted">{running ? paused ? "Dijeda" : cancelRequested ? "Menunggu batch berhenti" : "Berjalan" : "Berhenti / selesai"}</span></div>{running && !paused && <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-1/3 animate-pulse rounded-full bg-admin-primary" /></div>}<div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">{[{ label: "Diproses", value: progress.processed }, { label: "Berhasil", value: progress.success }, { label: "Gagal", value: progress.failed }, { label: "Tidak ditemukan", value: progress.notFound }].map(item => <div key={item.label}><p className="text-admin-text-muted">{item.label}</p><b className="text-admin-text">{fmt(item.value)}</b></div>)}</div></div>}
+          {(running || progress.processed > 0) && <div className="mt-4 rounded-xl border border-admin-border bg-admin-neutral p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-admin-text">Progress Pencarian</h3><span className="text-xs text-admin-text-muted">{running ? paused ? "Dijeda" : cancelRequested ? "Menunggu batch berhenti" : "Berjalan" : "Berhenti / selesai"}</span></div>{running && !paused && <div className="mt-3 h-2 overflow-hidden rounded-full bg-admin-border"><div className="h-full w-1/3 animate-pulse rounded-full bg-admin-primary" /></div>}<div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">{[{ label: "Diproses", value: progress.processed }, { label: "Berhasil", value: progress.success }, { label: "Gagal", value: progress.failed }, { label: "Tidak ditemukan", value: progress.notFound }].map(item => <div key={item.label}><p className="text-admin-text-muted">{item.label}</p><b className="text-admin-text">{fmt(item.value)}</b></div>)}</div></div>}
         </section>
 
         <div className="grid min-w-0 content-start gap-4">
           <section className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className={heading}>
-                <ChartPie size={19} className="shrink-0 text-teal-700" />
+                <ChartPie size={19} className="shrink-0 text-admin-tertiary" />
                 Monitoring Kuota SerpApi
               </h2>
 
-              <span className={`max-w-full break-words rounded-md px-2 py-1 text-[10px] font-semibold ${quota?.planName ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+              <span className={`max-w-full break-words rounded-md px-2 py-1 text-[10px] font-semibold ${quota?.planName ? "bg-amber-50 text-amber-800" : "bg-admin-neutral text-admin-text-muted"}`}>
                 {quotaBadge}
               </span>
             </div>
@@ -1181,7 +1175,7 @@ export default function ImageFinderPage() {
                 <p>Pencarian Bulan Ini: <b className="text-admin-text">{fmt(quota?.thisMonthUsage)}</b></p>
                 <p>
                   Sisa Kuota:{" "}
-                  <b className={availableQuota === null ? "text-admin-text" : availableQuota < limit ? "text-red-700" : "text-emerald-700"}>
+                  <b className={availableQuota === null ? "text-admin-text" : availableQuota < limit ? "text-red-700" : "text-admin-success"}>
                     {fmt(availableQuota)} Request
                   </b>
                 </p>
@@ -1196,23 +1190,23 @@ export default function ImageFinderPage() {
 
               <div className="mx-auto w-[112px] shrink-0 text-center">
                 <svg viewBox="0 0 120 120" className="h-auto w-full" role="img" aria-label={usedPercent === null ? "Persentase kuota tidak tersedia" : `${pctText(usedPercent)} kuota bulanan terpakai`}>
-                  <circle cx="60" cy="60" r="48" fill="none" stroke="#dce8ec" strokeWidth="10" />
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="var(--palette-admin-border)" strokeWidth="10" />
                   {usedPercent !== null && usedPercent > 0 && (
                     <circle
-                      cx="60" cy="60" r="48" fill="none" stroke="#087e8b" strokeWidth="10"
+                      cx="60" cy="60" r="48" fill="none" stroke="var(--palette-admin-primary)" strokeWidth="10"
                       strokeLinecap="round"
                       strokeDasharray={`${(usedPercent / 100) * 2 * Math.PI * 48} ${2 * Math.PI * 48}`}
                       transform="rotate(-90 60 60)"
                     />
                   )}
-                  <text x="60" y="57" textAnchor="middle" fill={usedPercent === null ? "#94a3b8" : "#102b50"} fontSize="21" fontWeight="700">
+                  <text x="60" y="57" textAnchor="middle" fill={usedPercent === null ? "var(--palette-admin-text-muted)" : "var(--palette-admin-text)"} fontSize="21" fontWeight="700">
                     {fmt(quota?.thisMonthUsage)}
                   </text>
-                  <text x="60" y="74" textAnchor="middle" fill="#64748b" fontSize="12">
+                  <text x="60" y="74" textAnchor="middle" fill="var(--palette-admin-text-muted)" fontSize="12">
                     / {fmt(quota?.searchesPerMonth)}
                   </text>
                 </svg>
-                <p className={`mt-1 text-[11px] font-semibold ${usedPercent === null ? "text-admin-text-muted" : "text-teal-700"}`}>
+                <p className={`mt-1 text-[11px] font-semibold ${usedPercent === null ? "text-admin-text-muted" : "text-admin-tertiary"}`}>
                   {usedPercent === null ? "Belum tersedia" : `${pctText(usedPercent)} Terpakai`}
                 </p>
               </div>
@@ -1242,13 +1236,13 @@ export default function ImageFinderPage() {
                 <a href="https://serpapi.com/dashboard" target="_blank" rel="noreferrer" className="shrink-0 font-semibold underline">Kelola</a>
               </div>
             ) : (
-              <p className="mt-3 text-xs font-semibold text-emerald-700">Kuota tersedia untuk pencarian.</p>
+              <p className="mt-3 text-xs font-semibold text-admin-success">Kuota tersedia untuk pencarian.</p>
             )}
           </section>
           <section className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className={`${heading} flex-1`}>
-                <ShieldCheck size={19} className="shrink-0 text-teal-700" />
+                <ShieldCheck size={19} className="shrink-0 text-admin-tertiary" />
                 API Key SerpApi Server-Side
               </h2>
 
@@ -1256,8 +1250,8 @@ export default function ImageFinderPage() {
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${apiKeyStatus?.decryptError
                   ? "bg-red-100 text-red-700"
                   : apiKeyStatus?.hasKey
-                    ? "bg-emerald-100 text-emerald-700"
-                    : "bg-slate-100 text-slate-600"
+                    ? "bg-emerald-100 text-admin-success"
+                    : "bg-admin-neutral text-admin-text-muted"
                   }`}
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
@@ -1291,7 +1285,7 @@ export default function ImageFinderPage() {
                 quota &&
                 availableQuota !== null &&
                 !savingKey && (
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 font-semibold text-admin-success">
                     <CircleCheck size={13} />
                     Kuota terbaca
                   </span>
@@ -1404,9 +1398,9 @@ export default function ImageFinderPage() {
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
-            { label: "Tanpa Foto", value: summary?.withoutPhoto, icon: ImageOff, tone: "bg-cyan-100 text-cyan-800" },
+            { label: "Tanpa Foto", value: summary?.withoutPhoto, icon: ImageOff, tone: "bg-admin-secondary-soft text-admin-primary" },
             { label: "Gambar Rusak", value: brokenIds.length, icon: AlertTriangle, tone: "bg-amber-100 text-amber-800" },
-            { label: "Total Kandidat (Estimasi)", value: summary ? summary.withoutPhoto + brokenIds.length : null, icon: Package, tone: "bg-slate-100 text-slate-700" },
+            { label: "Total Kandidat (Estimasi)", value: summary ? summary.withoutPhoto + brokenIds.length : null, icon: Package, tone: "bg-admin-neutral text-admin-text" },
           ].map(({ label, value, icon: Icon, tone }) => (
             <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl border border-admin-border bg-admin-neutral p-3">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon size={19} /></span>
@@ -1434,7 +1428,7 @@ export default function ImageFinderPage() {
         <p className="mt-4 text-xs leading-relaxed text-admin-text-muted">Tempel isi file atau upload langsung. Format: SQL UPDATE, JSON array, CSV (header <code>kode_produk,foto_url</code>), atau Excel hasil Export. Maksimal <b>500 URL per import</b>. Server memeriksa URL; gambar yang rusak atau tidak valid dilewati tanpa mengubah foto lama. SKU lama berformat PREFIX-NAMA(-NAMA)-NNN dicocokkan lewat nama dan urutan produk.</p>
         <div className="mt-4 overflow-hidden rounded-xl border border-admin-border bg-admin-neutral">
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 font-mono text-[10px] text-admin-text-muted"><span className="uppercase tracking-wide">Editor Payload Konten Import</span><span>Baris: {fmt(importText ? importText.split(/\r?\n/).length : 0)} • Format: {importFormat}</span></div>
-          <div className="px-2 sm:px-3"><textarea aria-label="Payload import foto URL" value={importText} onChange={e => { setImportText(e.target.value); setImportResult(null); }} disabled={importing || readingFile} rows={8} spellCheck={false} placeholder="Tempel SQL/JSON/CSV atau pilih file Excel..." className="field block min-h-[180px] w-full resize-y rounded-lg bg-white p-3 font-mono text-xs leading-relaxed" /></div>
+          <div className="px-2 sm:px-3"><textarea aria-label="Payload import foto URL" value={importText} onChange={e => { setImportText(e.target.value); setImportResult(null); }} disabled={importing || readingFile} rows={8} spellCheck={false} placeholder="Tempel SQL/JSON/CSV atau pilih file Excel..." className="field block min-h-[180px] w-full resize-y rounded-lg bg-admin-surface p-3 font-mono text-xs leading-relaxed" /></div>
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 text-xs">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
               {[
@@ -1444,7 +1438,7 @@ export default function ImageFinderPage() {
               ].map((example, index) => (
                 <span key={example.label} className="inline-flex items-center gap-2">
                   {index > 0 && <span aria-hidden="true" className="text-slate-400">•</span>}
-                  <button type="button" disabled={importing || readingFile} onClick={() => { setImportText(example.text); setImportResult(null); }} className="font-semibold text-teal-700 hover:underline disabled:opacity-50">
+                  <button type="button" disabled={importing || readingFile} onClick={() => { setImportText(example.text); setImportResult(null); }} className="font-semibold text-admin-tertiary hover:underline disabled:opacity-50">
                     {example.label}
                   </button>
                 </span>
@@ -1489,12 +1483,12 @@ export default function ImageFinderPage() {
                 { label: "Tidak Ditemukan", value: importResult.notFound },
                 { label: "URL Tidak Valid", value: importResult.invalid },
                 { label: "Gambar Tidak Terbuka", value: importResult.unreachable },
-              ].map(({ label, value }) => <div key={label} className="min-w-0 rounded-lg bg-white/80 p-2"><p className="text-[11px] text-admin-text-muted">{label}</p><p className="mt-1 text-lg font-bold tabular-nums text-admin-text">{fmt(value)}</p></div>)}
+              ].map(({ label, value }) => <div key={label} className="min-w-0 rounded-lg bg-admin-surface/80 p-2"><p className="text-[11px] text-admin-text-muted">{label}</p><p className="mt-1 text-lg font-bold tabular-nums text-admin-text">{fmt(value)}</p></div>)}
             </div>
             <p className="mt-2 text-xs text-admin-text-muted">Cocok SKU lama merupakan bagian dari hasil pencocokan. Jalankan Cek Gambar Rusak kembali untuk memperbarui daftar.</p>
           </div>
         )}
-        <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#fff4e5] p-3 sm:p-4 text-xs leading-relaxed text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0" /><div><h3 className="font-bold">Perhatian Regulasi Hak Cipta &amp; Ketahanan Aset Digital</h3><p className="mt-1">Gambar bersumber dari Google Images via SerpApi. Pastikan verifikasi lisensi dan hak penggunaan sebelum dipakai untuk materi komersial atau transaksi publik. URL hosting eksternal dapat berubah atau kedaluwarsa sewaktu-waktu; gambar pada panel audit memiliki fallback jika gagal dimuat.</p></div></div>
+        <div className="mt-5 flex items-start gap-2 rounded-xl bg-amber-50 p-3 sm:p-4 text-xs leading-relaxed text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0" /><div><h3 className="font-bold">Perhatian Regulasi Hak Cipta &amp; Ketahanan Aset Digital</h3><p className="mt-1">Gambar bersumber dari Google Images via SerpApi. Pastikan verifikasi lisensi dan hak penggunaan sebelum dipakai untuk materi komersial atau transaksi publik. URL hosting eksternal dapat berubah atau kedaluwarsa sewaktu-waktu; gambar pada panel audit memiliki fallback jika gagal dimuat.</p></div></div>
       </section>
     </div>
   );

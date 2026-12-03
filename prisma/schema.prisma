@@ -208,3 +208,33 @@ model riwayat_perubahan_harga {
   @@index([kode_produk])
   @@index([produk_id, diubah_pada])
 }
+
+model bulk_update_batch {
+  id              String                       @id @db.VarChar(36)
+  restore_code    String                       @unique @db.VarChar(48)
+  status          String                       @default("preview") @db.VarChar(30)
+  scope           String                       @db.VarChar(30)
+  preview_data    Json
+  total_skus      Int                          @default(0)
+  changed_skus    Int                          @default(0)
+  created_at      DateTime                     @default(now())
+  expires_at      DateTime
+  committed_at    DateTime?
+  reverted_at     DateTime?
+  snapshot_items  bulk_update_snapshot_item[]
+
+  @@index([status, created_at])
+}
+
+model bulk_update_snapshot_item {
+  id               Int               @id @default(autoincrement())
+  batch_id         String            @db.VarChar(36)
+  product_id       Int
+  before_data      Json
+  after_version    DateTime
+  rolled_back_at   DateTime?
+  batch            bulk_update_batch @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+
+  @@unique([batch_id, product_id])
+  @@index([product_id])
+}

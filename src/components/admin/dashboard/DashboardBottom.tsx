@@ -1,19 +1,20 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     Search,
     SlidersHorizontal,
     ExternalLink,
     Headset,
-    ChevronLeft,
-    ChevronRight,
     CheckCircle2,
     XCircle,
     Package,
 } from "lucide-react";
 import { getProductDescription } from "@/lib/types";
+import Link from "next/link";
+import Pagination from "@/components/admin/Pagination";
+import ResetSearchButton from "@/components/admin/ResetSearchButton";
 
 interface Product {
     id: number;
@@ -82,7 +83,7 @@ function ProductThumbnail({
     name: string;
 }) {
     return (
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#EAF0FC]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md bg-admin-primary-soft">
             {image ? (
                 <img
                     src={image}
@@ -90,7 +91,7 @@ function ProductThumbnail({
                     className="h-full w-full object-cover"
                 />
             ) : (
-                <Package size={21} className="text-[#64748B]" />
+                <Package size={21} className="text-admin-text-muted" />
             )}
         </div>
     );
@@ -175,49 +176,6 @@ export default function DashboardBottom() {
         };
     }, [page, search, category, loadDashboardActivity]);
 
-    const totalPages = Math.max(1, Math.ceil(totalProducts / pageSize));
-    const currentPage = Math.min(page, totalPages);
-
-    const paginationItems = useMemo(() => {
-        if (totalPages <= 5) {
-            return Array.from(
-                { length: totalPages },
-                (_, index) => index + 1
-            );
-        }
-
-        let start = Math.max(2, currentPage - 1);
-        let end = Math.min(totalPages - 1, currentPage + 1);
-
-        if (currentPage <= 2) {
-            start = 2;
-            end = Math.min(3, totalPages - 1);
-        }
-
-        if (currentPage >= totalPages - 1) {
-            start = Math.max(2, totalPages - 2);
-            end = totalPages - 1;
-        }
-
-        const items: (number | string)[] = [1];
-
-        if (start > 2) {
-            items.push("ellipsis-left");
-        }
-
-        for (let number = start; number <= end; number++) {
-            items.push(number);
-        }
-
-        if (end < totalPages - 1) {
-            items.push("ellipsis-right");
-        }
-
-        items.push(totalPages);
-
-        return items;
-    }, [totalPages, currentPage]);
-
     const visibleProducts = products;
 
     function changeSearch(value: string) {
@@ -233,21 +191,21 @@ export default function DashboardBottom() {
     const safeWhatsapp = nomorWhatsapp?.replace(/\D/g, "") ?? "";
 
     return (
-        <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
+        <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)]">
 
             {/* KATALOG PRODUK */}
-            <div className="min-w-0 rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+            <div className="min-w-0 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:p-6">
 
                 {/* HEADER KATALOG PRODUK */}
                 <div className="mb-5 flex min-w-0 flex-col gap-3">
                     {/* Judul */}
                     <div className="min-w-0">
-                        <h2 className="text-[19px] font-semibold text-[#172B4D]">
+                        <h2 className="text-[19px] font-semibold text-admin-text">
                             Katalog Produk
                         </h2>
 
-                        <p className="mt-1 text-[12px] leading-relaxed text-[#596780]">
-                            Daftar produk yang tersimpan dalam database katalog
+                        <p className="mt-1 text-[12px] leading-relaxed text-admin-text-muted">
+                            Kontrol visibilitas dan informasi produk pada katalog publik
                         </p>
                     </div>
 
@@ -255,10 +213,10 @@ export default function DashboardBottom() {
                     <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
 
                         {/* Search */}
-                        <div className="flex min-w-0 flex-1 basis-[190px] items-center gap-2 rounded-md bg-[#EAF0FC] px-3 py-2">
+                        <div className="flex min-w-0 flex-1 basis-[190px] items-center gap-2 rounded-md bg-admin-primary-soft px-3 py-2">
                             <Search
                                 size={15}
-                                className="shrink-0 text-[#64748B]"
+                                className="shrink-0 text-admin-text-muted"
                             />
 
                             <input
@@ -267,16 +225,16 @@ export default function DashboardBottom() {
                                     changeSearch(event.target.value)
                                 }
                                 placeholder="Cari nama / SKU..."
-                                className="w-full min-w-0 bg-transparent text-[11px] text-[#172B4D] outline-none placeholder:text-[#94A3B8]"
+                                className="w-full min-w-0 bg-transparent text-[11px] text-admin-text outline-none placeholder:text-admin-text-muted"
                             />
                         </div>
 
                         {/* Filter Kategori */}
-                        <div className="flex min-w-0 flex-1 basis-[140px] items-center gap-2 rounded-md bg-[#EAF0FC] px-2 sm:w-[170px] sm:flex-none">
+                        <div className="flex min-w-0 flex-1 basis-[140px] items-center gap-2 rounded-md bg-admin-primary-soft px-2 sm:w-[170px] sm:flex-none">
 
                             <SlidersHorizontal
                                 size={16}
-                                className="shrink-0 text-[#172B4D]"
+                                className="shrink-0 text-admin-text"
                             />
 
                             <select
@@ -285,7 +243,7 @@ export default function DashboardBottom() {
                                     changeCategory(event.target.value)
                                 }
                                 aria-label="Filter kategori produk"
-                                className="w-full min-w-0 flex-1 cursor-pointer bg-transparent py-2 text-[10px] text-[#172B4D] outline-none"
+                                className="w-full min-w-0 flex-1 cursor-pointer bg-transparent py-2 text-[10px] text-admin-text outline-none"
                             >
                                 <option value="all">Semua</option>
 
@@ -296,6 +254,15 @@ export default function DashboardBottom() {
                                 ))}
                             </select>
                         </div>
+
+                        <ResetSearchButton
+                            onReset={() => {
+                                setSearch("");
+                                setCategory("all");
+                                setPage(1);
+                            }}
+                            disabled={loading || (!search.trim() && category === "all")}
+                        />
                     </div>
                 </div>
 
@@ -308,9 +275,9 @@ export default function DashboardBottom() {
 
                 {/* TABEL PRODUK */}
                 <div className="w-full overflow-x-auto rounded-md">
-                    <table className="w-full min-w-[1450px] border-collapse text-left">
+                    <table className="w-full min-w-[1050px] border-collapse text-left">
                         <thead>
-                            <tr className="bg-[#EEF3FF] text-[10px] font-bold uppercase tracking-wide text-[#596780]">
+                            <tr className="bg-admin-primary-soft text-[10px] font-bold uppercase tracking-wide text-admin-text-muted">
                                 <th className="px-3 py-3">Foto, Produk & SKU</th>
                                 <th className="px-3 py-3">Kategori</th>
                                 <th className="px-3 py-3">Subkategori</th>
@@ -328,7 +295,7 @@ export default function DashboardBottom() {
                                 visibleProducts.map((product) => (
                                     <tr
                                         key={product.id}
-                                        className="border-b border-[#EAF0F8] last:border-0 align-top"
+                                        className="border-b border-admin-border-soft last:border-0 align-top"
                                     >
                                         {/* Foto, Nama, SKU */}
                                         <td className="min-w-[230px] px-3 py-3">
@@ -339,10 +306,10 @@ export default function DashboardBottom() {
                                                 />
 
                                                 <div className="min-w-0">
-                                                    <p className="text-[12px] font-bold text-[#172B4D]">
+                                                    <p className="text-[12px] font-bold text-admin-text">
                                                         {product.namaProduk}
                                                     </p>
-                                                    <p className="mt-1 text-[9px] text-[#64748B]">
+                                                    <p className="mt-1 text-[9px] text-admin-text-muted">
                                                         SKU: {product.kodeProduk}
                                                     </p>
                                                 </div>
@@ -351,13 +318,13 @@ export default function DashboardBottom() {
 
                                         {/* Kategori */}
                                         <td className="min-w-[140px] px-3 py-3">
-                                            <span className="inline-block rounded-md bg-[#DCE7FF] px-2 py-1 text-[9px] font-medium text-[#172B4D]">
+                                            <span className="inline-block rounded-md bg-admin-primary-soft px-2 py-1 text-[9px] font-medium text-admin-text">
                                                 {product.kategori}
                                             </span>
                                         </td>
 
                                         {/* Subkategori */}
-                                        <td className="min-w-[150px] px-3 py-3 text-[10px] text-[#172B4D]">
+                                        <td className="min-w-[150px] px-3 py-3 text-[10px] text-admin-text">
                                             {product.subkategori || "—"}
                                         </td>
 
@@ -365,8 +332,8 @@ export default function DashboardBottom() {
                                         <td className="min-w-[120px] px-3 py-3">
                                             <span
                                                 className={`inline-block rounded-md px-2 py-1 text-[9px] font-bold ${product.jenisHarga === "rentang"
-                                                        ? "bg-orange-50 text-orange-700"
-                                                        : "bg-blue-50 text-blue-700"
+                                                        ? "bg-admin-tertiary-soft text-admin-tertiary"
+                                                        : "bg-admin-tertiary-soft text-admin-tertiary"
                                                     }`}
                                             >
                                                 {product.jenisHarga === "rentang"
@@ -376,7 +343,7 @@ export default function DashboardBottom() {
                                         </td>
 
                                         {/* Rincian Harga */}
-                                        <td className="min-w-[180px] px-3 py-3 text-[11px] font-bold text-[#172B4D]">
+                                        <td className="min-w-[180px] px-3 py-3 text-[11px] font-bold text-admin-text">
                                             {product.jenisHarga === "rentang" ? (
                                                 product.hargaMin != null &&
                                                     product.hargaMax != null ? (
@@ -399,20 +366,20 @@ export default function DashboardBottom() {
                                         </td>
 
                                         {/* Satuan */}
-                                        <td className="min-w-[110px] px-3 py-3 text-[10px] text-[#172B4D]">
+                                        <td className="min-w-[110px] px-3 py-3 text-[10px] text-admin-text">
                                             {product.satuan || "—"}
                                         </td>
 
                                         {/* Deskripsi */}
                                         <td className="min-w-[260px] max-w-[300px] px-3 py-3">
-                                            <p className="whitespace-normal break-words text-[10px] leading-5 text-[#596780]">
+                                            <p className="whitespace-normal break-words text-[10px] leading-5 text-admin-text-muted">
                                                 {getProductDescription(product.deskripsi) || "Belum ada deskripsi"}
                                             </p>
                                         </td>
 
                                         {/* Slug */}
                                         <td className="min-w-[160px] max-w-[190px] px-3 py-3">
-                                            <p className="break-all text-[10px] text-[#596780]">
+                                            <p className="break-all text-[10px] text-admin-text-muted">
                                                 {product.slug || "—"}
                                             </p>
                                         </td>
@@ -438,7 +405,7 @@ export default function DashboardBottom() {
                                 <tr>
                                     <td
                                         colSpan={9}
-                                        className="px-3 py-10 text-center text-[12px] text-[#64748B]"
+                                        className="px-3 py-10 text-center text-[12px] text-admin-text-muted"
                                     >
                                         Memuat katalog produk...
                                     </td>
@@ -449,7 +416,7 @@ export default function DashboardBottom() {
                                 <tr>
                                     <td
                                         colSpan={9}
-                                        className="px-3 py-10 text-center text-[12px] text-[#64748B]"
+                                        className="px-3 py-10 text-center text-[12px] text-admin-text-muted"
                                     >
                                         Produk tidak ditemukan.
                                     </td>
@@ -460,112 +427,56 @@ export default function DashboardBottom() {
                 </div>
 
 
-                {/* PAGINATION */}
-                <div className="mt-4 flex flex-col gap-3 border-t border-[#EAF0F8] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-[11px] text-[#596780]">
-                        Menampilkan{" "}
-                        <span className="font-semibold text-[#172B4D]">
-                            {loading ? "..." : visibleProducts.length}
-                        </span>{" "}
-                        dari{" "}
-                        <span className="font-semibold text-[#172B4D]">
-                            {totalProducts}
-                        </span>{" "}
-                        produk terdaftar
-                    </p>
-
-                    <div className="flex flex-wrap items-center justify-end gap-1">
-                        <button
-                            type="button"
-                            disabled={currentPage === 1 || loading}
-                            onClick={() =>
-                                setPage((value) => Math.max(1, value - 1))
-                            }
-                            className="rounded-md bg-[#E5EDFF] p-2 text-[#172B4D] hover:bg-[#D5E2FA] disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Halaman sebelumnya"
-                        >
-                            <ChevronLeft size={14} />
-                        </button>
-
-                        {paginationItems.map((item, index) =>
-                            typeof item === "number" ? (
-                                <button
-                                    type="button"
-                                    key={item}
-                                    onClick={() => setPage(item)}
-                                    disabled={loading}
-                                    className={`min-w-8 rounded-md px-2 py-2 text-[10px] font-bold ${currentPage === item
-                                        ? "bg-[#A83D00] text-white"
-                                        : "bg-[#E5EDFF] text-[#172B4D] hover:bg-[#D5E2FA]"
-                                        }`}
-                                >
-                                    {item}
-                                </button>
-                            ) : (
-                                <span
-                                    key={`${item}-${index}`}
-                                    className="px-1 text-xs text-[#94A3B8]"
-                                >
-                                    ...
-                                </span>
-                            )
-                        )}
-
-                        <button
-                            type="button"
-                            disabled={currentPage === totalPages || loading}
-                            onClick={() =>
-                                setPage((value) =>
-                                    Math.min(totalPages, value + 1)
-                                )
-                            }
-                            className="rounded-md bg-[#E5EDFF] p-2 text-[#172B4D] hover:bg-[#D5E2FA] disabled:cursor-not-allowed disabled:opacity-40"
-                            aria-label="Halaman selanjutnya"
-                        >
-                            <ChevronRight size={14} />
-                        </button>
-                    </div>
-                </div>
+                <Pagination
+                    currentPage={page}
+                    pageSize={pageSize}
+                    totalItems={totalProducts}
+                    itemsOnPage={visibleProducts.length}
+                    itemLabel="produk terdaftar"
+                    isLoading={loading}
+                    onPageChange={setPage}
+                    className="mt-4 border-t border-admin-border-soft pt-4"
+                />
 
             </div>
 
             {/* AKTIVITAS PESANAN TERBARU */}
-            <div className="min-w-0 rounded-xl border border-[#E5EAF3] bg-white p-5 sm:p-6">
+            <div className="min-w-0 rounded-2xl border border-admin-border bg-admin-surface p-5 shadow-sm sm:p-6">
                 <div className="flex items-center justify-between gap-2">
-                    <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#172B4D]">
-                        <span className="h-3 w-3 rounded-full bg-[#22C55E]" />
-                        Aktivitas Pesanan Terbaru
+                    <h2 className="flex items-center gap-2 text-[18px] font-semibold text-admin-text">
+                        <span className="h-3 w-3 rounded-full bg-admin-secondary" />
+                        Log Pesanan & Konversi B2B
                     </h2>
 
-                    <span className="text-[9px] font-medium text-[#596780]">
-                        Database
+                    <span className="rounded-full bg-admin-tertiary-soft px-2.5 py-1 text-[10px] font-semibold text-admin-primary">
+                        Real-time
                     </span>
                 </div>
 
-                <p className="mb-5 mt-3 text-[11px] leading-relaxed text-[#64748B]">
+                <p className="mb-5 mt-3 text-[11px] leading-relaxed text-admin-text-muted">
                     Informasi pesanan terbaru yang tercatat dalam sistem katalog.
                 </p>
 
                 <div className="space-y-2">
                     {!loading && orders.length === 0 && !error && (
-                        <div className="rounded-lg border border-dashed border-[#D8E0EE] bg-[#F8FAFD] px-4 py-10 text-center">
+                        <div className="rounded-lg border border-dashed border-admin-border bg-admin-neutral-muted px-4 py-10 text-center">
                             <Package
                                 size={30}
-                                className="mx-auto mb-3 text-[#94A3B8]"
+                                className="mx-auto mb-3 text-admin-text-muted"
                             />
 
-                            <p className="text-[12px] font-semibold text-[#172B4D]">
+                            <p className="text-[12px] font-semibold text-admin-text">
                                 Belum Ada Pesanan
                             </p>
 
-                            <p className="mt-1 text-[10px] leading-relaxed text-[#64748B]">
+                            <p className="mt-1 text-[10px] leading-relaxed text-admin-text-muted">
                                 Pesanan yang masuk akan ditampilkan di bagian ini.
                             </p>
                         </div>
                     )}
 
                     {loading && (
-                        <div className="rounded-lg bg-[#EEF3FF] px-4 py-10 text-center text-[11px] text-[#64748B]">
+                        <div className="rounded-lg bg-admin-primary-soft px-4 py-10 text-center text-[11px] text-admin-text-muted">
                             Memuat aktivitas pesanan...
                         </div>
                     )}
@@ -575,29 +486,29 @@ export default function DashboardBottom() {
                         orders.map((order) => (
                             <div
                                 key={order.id}
-                                className="rounded-lg bg-[#EEF3FF] p-3"
+                                className="rounded-lg bg-admin-primary-soft p-3"
                             >
                                 <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
-                                    <p className="text-[10px] font-bold text-[#A83D00]">
+                                    <p className="text-[10px] font-bold text-admin-tertiary">
                                         {order.kodePesanan}
                                     </p>
 
-                                    <span className="text-[9px] text-[#64748B]">
+                                    <span className="text-[9px] text-admin-text-muted">
                                         {formatDate(order.dibuatPada)}
                                     </span>
                                 </div>
 
-                                <h3 className="text-[12px] font-bold leading-snug text-[#172B4D]">
+                                <h3 className="text-[12px] font-bold leading-snug text-admin-text">
                                     {order.namaPemesan}
                                 </h3>
 
                                 {order.namaSekolah && (
-                                    <p className="mt-1 text-[10px] text-[#64748B]">
+                                    <p className="mt-1 text-[10px] text-admin-text-muted">
                                         {order.namaSekolah}
                                     </p>
                                 )}
 
-                                <p className="mt-2 text-[10px] leading-relaxed text-[#596780]">
+                                <p className="mt-2 text-[10px] leading-relaxed text-admin-text-muted">
                                     {order.detailPesanan
                                         .map(
                                             (detail) =>
@@ -607,11 +518,11 @@ export default function DashboardBottom() {
                                 </p>
 
                                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                                    <span className="text-[10px] text-[#596780]">
+                                    <span className="text-[10px] text-admin-text-muted">
                                         Total Pesanan
                                     </span>
 
-                                    <span className="text-[11px] font-bold text-[#172B4D]">
+                                    <span className="text-[11px] font-bold text-admin-text">
                                         {order.totalHargaMax == null
                                             ? formatRupiah(order.totalHarga)
                                             : `${formatRupiah(order.totalHarga)} – ${formatRupiah(order.totalHargaMax)} (estimasi)`}
@@ -621,23 +532,27 @@ export default function DashboardBottom() {
                         ))}
                 </div>
 
+                <Link href="/admin/dashboard/pesanan" className="mt-4 flex items-center justify-between rounded-lg bg-admin-tertiary-soft px-3 py-3 text-xs font-semibold text-admin-primary transition hover:bg-admin-primary-soft">
+                    <span>Lihat semua pesanan</span><ExternalLink size={15} />
+                </Link>
+
                 {/* NOMOR CS WHATSAPP */}
-                <div className="mt-5 flex items-center justify-between gap-3 rounded-lg bg-[#E5EEFF] p-4">
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-lg bg-admin-primary-soft p-4">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#A83D00]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-admin-surface text-admin-tertiary">
                             <Headset size={20} />
                         </div>
 
                         <div className="min-w-0">
-                            <p className="text-[12px] font-bold text-[#172B4D]">
+                            <p className="text-[12px] font-bold text-admin-text">
                                 Nomor CS WhatsApp Aktif
                             </p>
 
-                            <p className="mt-1 text-[12px] text-[#596780]">
+                            <p className="mt-1 text-[12px] text-admin-text-muted">
                                 {safeWhatsapp ? `+${safeWhatsapp}` : "Belum diatur"}
                             </p>
 
-                            <p className="text-[10px] text-[#64748B]">
+                            <p className="text-[10px] text-admin-text-muted">
                                 Sales Procurement
                             </p>
                         </div>
@@ -651,7 +566,7 @@ export default function DashboardBottom() {
                         }
                         target={safeWhatsapp ? "_blank" : undefined}
                         rel={safeWhatsapp ? "noreferrer" : undefined}
-                        className="flex shrink-0 items-center gap-1 rounded-md bg-white px-3 py-2 text-[10px] font-bold text-[#172B4D] transition hover:bg-[#F8FAFC]"
+                        className="flex shrink-0 items-center gap-1 rounded-md bg-admin-surface px-3 py-2 text-[10px] font-bold text-admin-text transition hover:bg-admin-neutral-muted"
                     >
                         {safeWhatsapp ? "Hubungi" : "Atur"}
                         <ExternalLink size={12} />
