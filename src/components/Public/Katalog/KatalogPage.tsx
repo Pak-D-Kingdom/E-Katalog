@@ -12,6 +12,7 @@ import {
 } from "@/lib/types";
 import type { Category, Product } from "@/lib/types";
 import type { CartItem, CatalogSettings } from "../types";
+import { buildVocabulary, correctQuery } from "./fuzzy-search";
 
 const categoryOrder = [
   "bahan-baku",
@@ -26,6 +27,10 @@ const productOrder = [
   "DK-MNT-PEST4", "DK-MNT-GAS01", "DK-MNT-GRS92", "DK-MNT-REF34"
 ];
 const PAGE_SIZE = 12;
+
+function searchableText(product: Product): string {
+  return `${product.nama_produk} ${product.kode_produk} ${product.subkategori?.nama_subkategori || ""} ${product.deskripsi}`.toLowerCase();
+}
 
 function getPaginationItems(currentPage: number, totalPages: number): Array<number | "ellipsis"> {
   if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
@@ -157,6 +162,25 @@ function KatalogPage({
     () => products.filter((product) => product.kategori),
     [products]
   );
+  const searchVocabulary = useMemo(
+    () => buildVocabulary(b2bProducts.map((product) => product.nama_produk)),
+    [b2bProducts]
+  );
+  const { effectiveQuery, searchSuggestion } = useMemo(() => {
+    const raw = deferredSearch.trim().toLowerCase();
+    if (!raw) return { effectiveQuery: "", searchSuggestion: "" };
+    if (b2bProducts.some((product) => searchableText(product).includes(raw))) {
+      return { effectiveQuery: raw, searchSuggestion: "" };
+    }
+    const corrected = correctQuery(raw, searchVocabulary);
+    if (
+      corrected !== raw &&
+      b2bProducts.some((product) => searchableText(product).includes(corrected))
+    ) {
+      return { effectiveQuery: corrected, searchSuggestion: corrected };
+    }
+    return { effectiveQuery: raw, searchSuggestion: "" };
+  }, [b2bProducts, deferredSearch, searchVocabulary]);
   const subcategories = useMemo(
     () => [...new Set(
       b2bProducts
@@ -172,7 +196,7 @@ function KatalogPage({
     );
   const visible = useMemo(() => {
     if (requestedCategoryMissing) return [];
-    const query = deferredSearch.trim().toLowerCase();
+    const query = effectiveQuery;
     const filtered = b2bProducts.filter((product) => {
       const price = hargaSatuan(product);
       const range = hargaRentang(product);
@@ -192,7 +216,7 @@ function KatalogPage({
         ));
       return (category === null || product.kategori_id === category) &&
         (subcategoryFilter === "all" || product.subkategori?.nama_subkategori === subcategoryFilter) &&
-        (!query || `${product.nama_produk} ${product.kode_produk} ${product.subkategori?.nama_subkategori || ""} ${product.deskripsi}`.toLowerCase().includes(query)) &&
+        (!query || searchableText(product).includes(query)) &&
         inPriceRange;
     });
     filtered.sort((a, b) => {
@@ -208,7 +232,7 @@ function KatalogPage({
       return aOrder - bOrder;
     });
     return filtered;
-  }, [b2bProducts, category, subcategoryFilter, deferredSearch, priceRange, requestedCategoryMissing]);
+  }, [b2bProducts, category, subcategoryFilter, effectiveQuery, priceRange, requestedCategoryMissing]);
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const page = Math.min(currentPage, totalPages);
@@ -490,6 +514,7 @@ function KatalogPage({
         </div>
       </div>
       {requestedCategoryMissing && <div role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Kategori {requestedCategory?.replace(/-/g, " ")} belum ditemukan. Tambahkan kategori ini melalui dashboard admin atau pilih kategori lain.</div>}
+      {searchSuggestion && <div role="status" className="mt-4 flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--palette-blue-border)] bg-[var(--palette-blue-lighter)] p-3 text-sm text-slate-700">Mungkin yang Anda maksud: <button type="button" onClick={() => onSearchChange(searchSuggestion)} className="font-black text-[var(--palette-primary-dark)] underline decoration-dotted underline-offset-2 hover:text-[var(--palette-primary-hover)]">{searchSuggestion}</button> <span className="text-slate-500">(bukan “{deferredSearch.trim()}”)</span></div>}
       {error && <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-base text-red-700">Katalog tidak dapat dimuat: {error}</div>}
       {loading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <div key={n} className="aspect-[.8/1] animate-pulse rounded-lg bg-[var(--palette-primary-pale)]" />)}</div> :
         visible.length ? <>
