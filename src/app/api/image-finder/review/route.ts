@@ -91,7 +91,11 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Tidak berizin." }, { status: 401 });
     }
     console.error("Image review GET error:", error);
-    return NextResponse.json({ error: "Gagal memuat antrean produk." }, { status: 500 });
+    const code = (error as { code?: string })?.code;
+    return NextResponse.json(
+      { error: code ? `Gagal memuat antrean produk (${code}).` : "Gagal memuat antrean produk." },
+      { status: 500 }
+    );
   }
 }
 
