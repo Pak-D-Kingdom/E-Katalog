@@ -41,6 +41,8 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+    const pageSize = Math.min(50, Math.max(1, Number(searchParams.get("pageSize") ?? String(PAGE_SIZE)) || PAGE_SIZE));
+    const status = searchParams.get("status") === "checked" ? "checked" : "unchecked";
     const kategoriId = Number(searchParams.get("kategoriId") ?? "");
     const subkategoriId = Number(searchParams.get("subkategoriId") ?? "");
 
@@ -54,12 +56,16 @@ export async function GET(request: Request) {
 
     const [items, reviewable, belum] = await Promise.all([
       prisma.produk.findMany({
-        where: { ...scope, foto_dicek_pada: null },
+        where:
+          status === "checked"
+            ? { ...scope, foto_dicek_pada: { not: null } }
+            : { ...scope, foto_dicek_pada: null },
         select: {
           id: true,
           kode_produk: true,
           nama_produk: true,
           foto_url: true,
+          foto_dicek_pada: true,
           kategori: { select: { nama_kategori: true } },
           kandidat_gambar: {
             select: {
@@ -72,9 +78,12 @@ export async function GET(request: Request) {
             take: 5,
           },
         },
-        orderBy: { id: "asc" },
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
+        orderBy:
+          status === "checked"
+            ? [{ foto_dicek_pada: "desc" as const }, { id: "desc" as const }]
+            : [{ id: "asc" as const }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
       }),
       prisma.produk.count({ where: scope }),
       prisma.produk.count({
