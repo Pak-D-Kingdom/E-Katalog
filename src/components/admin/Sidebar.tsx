@@ -37,7 +37,7 @@ const menuItems = [
         icon: ShoppingBag,
     },
     {
-        title: "Pencari Gambar Produk",
+        title: "Pencari Gambar",
         href: "/admin/dashboard/image-finder",
         icon: Images,
     },
