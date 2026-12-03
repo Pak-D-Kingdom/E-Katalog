@@ -47,11 +47,11 @@ button { cursor: pointer; }
   to { opacity: 1; transform: translateX(0); }
 }
 .page-transition { animation: page-transition-in .28s cubic-bezier(.22,.61,.36,1) both; }
-@keyframes admin-page-transition-in {
+@keyframes fixed-elements-page-transition-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.page-transition-admin { animation: admin-page-transition-in .28s cubic-bezier(.22,.61,.36,1) both; }
+.page-transition-fixed { animation: fixed-elements-page-transition-in .28s cubic-bezier(.22,.61,.36,1) both; }
 @keyframes fly-to-cart {
   from { opacity: 1; transform: translate3d(0, 0, 0) scale(.95); }
   to { opacity: 0; transform: translate3d(var(--fly-x), var(--fly-y), 0) scale(.3); }
