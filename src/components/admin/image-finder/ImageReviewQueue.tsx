@@ -26,6 +26,9 @@ type ReviewResponse = {
   counts: { total: number; belum: number; sudah: number };
 };
 
+type Category = { id: number; nama_kategori: string };
+type Subcategory = { id: number; nama_subkategori: string; kategori_id: number };
+
 function SafeImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
@@ -57,12 +60,19 @@ export default function ImageReviewQueue() {
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [kategoriId, setKategoriId] = useState("");
+  const [subkategoriId, setSubkategoriId] = useState("");
 
   const load = useCallback(async (targetPage: number) => {
     setLoading(true);
     setError("");
     try {
-      const result = await api<ReviewResponse>(`/api/image-finder/review?page=${targetPage}`);
+      const params = new URLSearchParams({ page: String(targetPage) });
+      if (kategoriId) params.set("kategoriId", kategoriId);
+      if (subkategoriId) params.set("subkategoriId", subkategoriId);
+      const result = await api<ReviewResponse>(`/api/image-finder/review?${params.toString()}`);
       setData(result);
       setPage(targetPage);
     } catch (e) {
@@ -70,9 +80,26 @@ export default function ImageReviewQueue() {
     } finally {
       setLoading(false);
     }
+  }, [kategoriId, subkategoriId]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [cat, sub] = await Promise.all([
+          api<{ kategori: Category[] }>("/api/kategori"),
+          api<{ subkategori: Subcategory[] }>("/api/subkategori"),
+        ]);
+        setCategories(cat.kategori);
+        setSubcategories(sub.subkategori);
+      } catch {
+        // Filter opsional; antrean tetap jalan tanpa daftar kategori.
+      }
+    })();
   }, []);
 
   useEffect(() => {
+    setDrafts({});
+    setOpenId(null);
     void load(1);
   }, [load]);
 
@@ -81,6 +108,7 @@ export default function ImageReviewQueue() {
   const progress = counts.total > 0 ? Math.round((counts.sudah / counts.total) * 100) : 0;
   const changedCount = Object.values(drafts).filter((url) => url.trim()).length;
   const openDraftEmpty = openId !== null && !(drafts[openId] ?? "").trim();
+  const subcategoryOptions = subcategories.filter((sub) => String(sub.kategori_id) === kategoriId);
 
   function openPanel(id: number) {
     setOpenId(id);
@@ -175,6 +203,44 @@ export default function ImageReviewQueue() {
         </div>
       </div>
 
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:max-w-2xl">
+        <label className="text-[11px] font-semibold text-admin-text-muted">
+          Kategori
+          <select
+            className="field mt-1 !py-2 text-xs"
+            value={kategoriId}
+            disabled={loading || saving}
+            onChange={(e) => {
+              setKategoriId(e.target.value);
+              setSubkategoriId("");
+            }}
+          >
+            <option value="">Semua kategori</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.nama_kategori}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-[11px] font-semibold text-admin-text-muted">
+          Subkategori
+          <select
+            className="field mt-1 !py-2 text-xs"
+            value={subkategoriId}
+            disabled={!kategoriId || loading || saving}
+            onChange={(e) => setSubkategoriId(e.target.value)}
+          >
+            <option value="">{kategoriId ? "Semua subkategori" : "Pilih kategori dulu"}</option>
+            {subcategoryOptions.map((sub) => (
+              <option key={sub.id} value={sub.id}>
+                {sub.nama_subkategori}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
 
       {loading && items.length === 0 ? (
@@ -183,7 +249,7 @@ export default function ImageReviewQueue() {
         </p>
       ) : items.length === 0 ? (
         <p className="mt-6 rounded-xl bg-admin-neutral p-4 text-sm text-admin-text-muted">
-          Semua produk bergambar sudah dicek.
+          {counts.total === 0 ? "Tidak ada produk bergambar pada filter ini." : "Semua produk bergambar sudah dicek."}
         </p>
       ) : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -201,7 +267,7 @@ export default function ImageReviewQueue() {
                     </div>
                   )}
                 </div>
-                <p className="mt-2 line-clamp-2 text-xs font-bold leading-snug text-admin-text">{item.nama_produk}</p>
+                <p className="mt-2 line-clamp-2 min-h-[2.25rem] text-xs font-bold leading-snug text-admin-text">{item.nama_produk}</p>
                 <p className="text-[11px] text-admin-text-muted">{item.kode_produk}</p>
 
                 {!isOpen ? (
